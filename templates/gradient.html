@@ -1,0 +1,99 @@
+{% extends "math_layout.html" %}
+
+{% block title %}勾配と方向微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>勾配は、最も急に増える方向を教えてくれる矢印です。</h1>
+    <p>偏微分をまとめてベクトルにしたものが勾配 $\nabla f$ です。任意の方向への変化率（方向微分）は、勾配とその方向ベクトルの内積で求められます。勾配降下法など、最適化アルゴリズムの基礎になる考え方です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/gradient_visual">視覚で学ぶ勾配・方向微分へ</a>
+        <a class="quick-link" href="/partial">偏微分の問題へ</a>
+        <a class="quick-link" href="/partial_visual">視覚で学ぶ偏微分へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>定義</h2>
+        <div class="formula-list">
+            <div class="formula-item">勾配: $ \nabla f(x,y) = \left(\dfrac{\partial f}{\partial x}, \dfrac{\partial f}{\partial y}\right) $</div>
+            <div class="formula-item">単位ベクトル $\mathbf{u}=(\cos\theta, \sin\theta)$ 方向への方向微分: $ D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u} = f_x \cos\theta + f_y \sin\theta $</div>
+            <div class="formula-item">$\theta$ が $x$ 軸方向（$\theta=0$）なら $D_{\mathbf{u}}f = f_x$、$y$ 軸方向（$\theta=\pi/2$）なら $D_{\mathbf{u}}f = f_y$ に一致する。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $f(x,y)=x^2y$ の点 $(1,2)$ における、$\theta=\pi/4$ 方向への方向微分を求める。</p>
+            <p>考え方: まず $f_x=2xy,\ f_y=x^2$ を求め、点を代入して $\nabla f(1,2)=(4,1)$。方向ベクトルは $\left(\tfrac{\sqrt2}{2},\tfrac{\sqrt2}{2}\right)$。</p>
+            <p>解答: $D_{\mathbf{u}}f = 4\cdot\tfrac{\sqrt2}{2} + 1\cdot\tfrac{\sqrt2}{2} = \dfrac{5\sqrt2}{2}$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>幾何学的な意味</h2>
+        <div class="note-box">
+            <p>$\nabla f$ 自身の向きは、$f$ が最も急に増加する方向を指します。勾配降下法は、この逆向き（最も急に減少する方向）へ少しずつ進むことでパラメータを最適化するアルゴリズムです。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">方向ベクトルを単位ベクトルに正規化せずに内積を取ってしまう。</div>
+            <div class="mistake-item">$\theta$ をラジアンではなく度数法のまま $\cos,\sin$ に代入してしまう。</div>
+            <div class="mistake-item">勾配ベクトルと方向微分（スカラー）を混同する。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>与えられた点における勾配ベクトルと、指定方向への方向微分を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $f(x,y)={{ message[key].question }}$<br><br>
+                観察点: ${{ message[key].point }}$<br>
+                方向: $\theta={{ message[key].theta }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>勾配ベクトルを先に求めてから、内積で方向微分を計算する流れを確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $f(x,y)={{ message[key].question }}$、点 ${{ message[key].point }}$<br>
+                $\nabla f = {{ message[key].grad }}$<br>
+                $D_{\mathbf{u}}f = {{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

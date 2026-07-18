@@ -1,0 +1,96 @@
+{% extends "math_layout.html" %}
+
+{% block title %}微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>微分の基本を、公式の丸暗記ではなく型で理解する。</h1>
+    <p>多項式、指数、対数、三角関数の微分に加えて、積・商・合成関数の考え方を短く整理しています。まずは「どのルールを使う問題か」を見抜ける状態を目指します。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/extremum">次に1変数の極値へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>まず押さえること</h2>
+        <div class="formula-list">
+            <div class="formula-item">$ (x^{\alpha})' = \alpha x^{\alpha - 1} $</div>
+            <div class="formula-item">$ (\sin x)' = \cos x,\ (\cos x)' = -\sin x,\ (\tan x)' = \frac{1}{\cos^2 x} $</div>
+            <div class="formula-item">$ (e^x)' = e^x,\ (a^x)' = a^x \log a,\ (\log x)' = \frac{1}{x} $</div>
+        </div>
+        <h3>計算の型</h3>
+        <ul>
+            <li>和と差は項ごとに微分する。</li>
+            <li>積は「前微分して後そのまま」＋「前そのままで後微分」。</li>
+            <li>合成関数は外側を微分してから内側の微分を掛ける。</li>
+            <li>複雑に見えても、最後は基本公式の組み合わせに分解できる。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $f(x)=x^2\sin x$ を微分する。</p>
+            <p>考え方: 多項式と三角関数の積なので、積の微分を使う。</p>
+            <p>解答: $f'(x)=2x\sin x + x^2\cos x$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>解くときの視点</h2>
+        <div class="note-box">
+            <p>式を見たらすぐ計算を始めるのではなく、最初に「和・積・合成のどれか」を決めると安定します。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$\sin x$ や $\cos x$ の符号を取り違える。</div>
+            <div class="mistake-item">合成関数で内側の微分を掛け忘れる。</div>
+            <div class="mistake-item">積の微分で片方しか微分しない。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の式を微分しなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 3 %}difficulty-basic{% elif key <= 6 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 3 %}基本{% elif key <= 6 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">${{ message[key].question }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>計算結果を確認し、どの公式を使ったかも言葉で説明できる状態にしてください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 3 %}difficulty-basic{% elif key <= 6 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 3 %}基本{% elif key <= 6 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">${{ message[key].question }}$<br><br>${{ message[key].answer }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

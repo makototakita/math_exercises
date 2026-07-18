@@ -1,0 +1,102 @@
+{% extends "math_layout.html" %}
+
+{% block title %}行列のランク | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Linear Algebra</span>
+    <h1>ランクは、行列が持つ独立な情報の数です。</h1>
+    <p>行基本変形で階段行列にし、非ゼロ行の本数を見るのが基本です。単なる手順ではなく、列や行の独立性と結びつけて理解すると意味がつかめます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/matrix_inverse">行列式と逆行列へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>ランクの求め方</h2>
+        <ol>
+            <li>行列を行基本変形して階段行列にする。</li>
+            <li>先頭に非ゼロ成分を持つ行の本数を数える。</li>
+            <li>その本数が行列のランクになる。</li>
+        </ol>
+        <h3>意味</h3>
+        <ul>
+            <li>ランクが大きいほど、行列が持つ独立な情報が多い。</li>
+            <li>正方行列でランクが最大なら、逆行列が存在する。</li>
+            <li>連立方程式では解の個数や自由度の判断にも関わる。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\begin{pmatrix}1&2\\2&4\end{pmatrix}$ のランクを求める。</p>
+            <p>考え方: 2 行目は 1 行目の 2 倍なので独立な行は 1 本だけ。</p>
+            <p>解答: ランクは 1。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>見るべき点</h2>
+        <div class="note-box">
+            <p>途中でゼロ行が出たら、その時点で独立な情報が減っていることを意味します。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">非ゼロ列の本数をそのままランクだと思う。</div>
+            <div class="mistake-item">行基本変形の途中で計算ミスをして階段形を崩す。</div>
+            <div class="mistake-item">ゼロ行が出てもランクを引き下げない。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の問に答えなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                次の行列のランクを求めよ。<br><br>
+                \[ A = {{ message[key].matrix_a }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>ランクだけでなく、どのような階段行列に変形されたかも確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                \[ \mathrm{rank}(A) = {{ message[key].rank }} \]
+                階段行列の一例:<br>
+                \[ {{ message[key].echelon }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

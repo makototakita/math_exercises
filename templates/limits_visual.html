@@ -1,0 +1,458 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ極限 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>「限りなく近づく」を、目で見て確かめる。</h1>
+    <p>$\varepsilon$-$\delta$ 論法や $\varepsilon$-$N$ 論法は、文字だけで読むと抽象的に感じます。ここでは許容誤差 $\varepsilon$ を動かして、それに応じて必要な近さ $\delta$（または番号 $N$）がどう決まるかを、帯の重なりとして見ることができます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/limits">極限の問題へ</a>
+        <a class="quick-link" href="/visual_calculus">視覚で学ぶ微積分へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「モード」で、関数の極限（$\varepsilon$-$\delta$）か数列の極限（$\varepsilon$-$N$）かを選ぶ。</li>
+            <li>関数モードなら関数を、数列モードなら数列を選ぶ。</li>
+            <li>「許容誤差 $\varepsilon$」のスライダーを動かす。$\varepsilon$ を小さくするほど、対応する $\delta$（または $N$）がどう変わるかを右側の読み取り欄で確認する。</li>
+            <li>グラフ上で、縦帯（$\delta$）や緑の点（$n\ge N$）が、横帯（$\varepsilon$）にきちんと収まっているかを目で確かめる。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 「極限が存在する」の定義は「どんなに厳しい $\varepsilon$ を課されても、対応する $\delta$（または $N$）が必ず見つかる」ことです。言葉だけでは実感しにくいこの定義を、$\varepsilon$ を動かすたびに $\delta$（$N$）が追従して決まる様子として直接見せることを目的にしています。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>$\varepsilon$-$\delta$ の考え方は、誤差評価や収束判定という形で、数値計算や最適化アルゴリズムの随所に現れます。</p>
+        </div>
+        <ul>
+            <li>「近似がどれだけ信頼できるか」を定量的に述べる語彙になる。</li>
+            <li>数列の収束は、反復計算やアルゴリズムの停止条件の考え方に直結する。</li>
+            <li>片側から近づく場合の違いは、境界条件の扱いに応用される。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>モードと $\varepsilon$ を変えながら、帯の重なりを観察してください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="mode-select"><strong>モード</strong></label><br>
+                <select id="mode-select">
+                    <option value="function">関数の極限（$\varepsilon$-$\delta$）</option>
+                    <option value="sequence">数列の極限（$\varepsilon$-$N$）</option>
+                </select>
+                <br><br>
+
+                <div id="function-controls">
+                    <label for="function-select"><strong>関数</strong></label><br>
+                    <select id="function-select">
+                        <option value="sinc">\(f(x)=\dfrac{\sin x}{x}\), \(x \to 0\)</option>
+                        <option value="quad">\(f(x)=\dfrac{x^2-4}{x-2}\), \(x \to 2\)</option>
+                        <option value="cosq">\(f(x)=\dfrac{1-\cos x}{x^2}\), \(x \to 0\)</option>
+                    </select>
+                    <br><br>
+                </div>
+
+                <div id="sequence-controls" style="display:none;">
+                    <label for="sequence-select"><strong>数列</strong></label><br>
+                    <select id="sequence-select">
+                        <option value="inv">\(a_n = \dfrac{1}{n}\)</option>
+                        <option value="ratio1">\(a_n = \dfrac{n+1}{n}\)</option>
+                        <option value="ratio2">\(a_n = \dfrac{n}{n+1}\)</option>
+                        <option value="alt">\(a_n = \dfrac{(-1)^n}{n}\)</option>
+                    </select>
+                    <br><br>
+                </div>
+
+                <label for="eps-slider"><strong>許容誤差 \(\varepsilon\)</strong></label><br>
+                <input id="eps-slider" type="range" min="0" max="1000" step="1" value="155">
+                <div id="eps-readout">ε = 0.40</div>
+                <div style="font-size:0.82rem; color: var(--muted); margin-top:4px;">対数目盛りです。右に動かすほど、より小さい \(\varepsilon\)（最小 0.001）を選べます。</div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(f(x)=\sin x / x\)</p>
+                <p id="limit-readout">\(L = 1\)</p>
+                <p id="result-readout">対応する δ を計算中…</p>
+                <p id="detail-readout"></p>
+            </div>
+        </div>
+
+        <div class="example-card" style="margin-top: 18px;">
+            <svg id="limit-plot" viewBox="0 0 860 460" width="100%" role="img" aria-label="極限の可視化グラフ">
+                <rect x="0" y="0" width="860" height="460" fill="rgba(255,255,255,0.72)"></rect>
+                <g id="grid-layer"></g>
+                <g id="axis-layer"></g>
+                <rect id="eps-band" fill="rgba(241, 196, 83, 0.28)" stroke="none"></rect>
+                <rect id="delta-band" fill="rgba(13, 92, 99, 0.10)" stroke="none"></rect>
+                <path id="curve-path" fill="none" stroke="#0d5c63" stroke-width="4"></path>
+                <line id="target-line-x" stroke="#8f4d1f" stroke-width="2" stroke-dasharray="6 6"></line>
+                <line id="target-line-y" stroke="#8f4d1f" stroke-width="2" stroke-dasharray="6 6"></line>
+                <g id="dot-layer"></g>
+                <circle id="point-marker" r="7" fill="#08363a"></circle>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Function</div>
+                <h3>横帯を先に決め、縦帯を後から求める</h3>
+                <p>$\varepsilon$-$\delta$ 論法では、まず許容誤差 $\varepsilon$（横帯）を課され、それに応じて $\delta$（縦帯）を用意できるかを問われます。順番を逆にしないことが重要です。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Sequence</div>
+                <h3>N は「それ以降ずっと」を保証する番号</h3>
+                <p>途中で一時的に帯へ入っても足りません。$n \ge N$ を満たす限り、以降のすべての項が帯の中に留まる必要があります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Interpretation</div>
+                <h3>$\varepsilon \to 0$ でも $\delta$（または $N$）が必ず見つかる</h3>
+                <p>これが「極限が存在する」ことの実質的な意味です。見つからない場合、その値は極限ではありません。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const svg = document.getElementById("limit-plot");
+  const gridLayer = document.getElementById("grid-layer");
+  const axisLayer = document.getElementById("axis-layer");
+  const curvePath = document.getElementById("curve-path");
+  const epsBand = document.getElementById("eps-band");
+  const deltaBand = document.getElementById("delta-band");
+  const targetLineX = document.getElementById("target-line-x");
+  const targetLineY = document.getElementById("target-line-y");
+  const dotLayer = document.getElementById("dot-layer");
+  const pointMarker = document.getElementById("point-marker");
+
+  const modeSelect = document.getElementById("mode-select");
+  const functionControls = document.getElementById("function-controls");
+  const sequenceControls = document.getElementById("sequence-controls");
+  const functionSelect = document.getElementById("function-select");
+  const sequenceSelect = document.getElementById("sequence-select");
+  const epsSlider = document.getElementById("eps-slider");
+  const epsReadout = document.getElementById("eps-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const limitReadout = document.getElementById("limit-readout");
+  const resultReadout = document.getElementById("result-readout");
+  const detailReadout = document.getElementById("detail-readout");
+
+  const width = 860;
+  const height = 460;
+  const padding = 34;
+
+  const functionDefs = {
+    sinc: {
+      label: "\\(f(x)=\\dfrac{\\sin x}{x}\\)",
+      f: (x) => (Math.abs(x) < 1e-9 ? 1 : Math.sin(x) / x),
+      c: 0, L: 1,
+      xMin: -6, xMax: 6, yMin: -0.6, yMax: 1.3,
+      maxDelta: 5.9
+    },
+    quad: {
+      label: "\\(f(x)=\\dfrac{x^2-4}{x-2}\\)",
+      f: (x) => (Math.abs(x - 2) < 1e-9 ? 4 : (x * x - 4) / (x - 2)),
+      c: 2, L: 4,
+      xMin: -2, xMax: 6, yMin: -1, yMax: 9,
+      maxDelta: 3.9
+    },
+    cosq: {
+      label: "\\(f(x)=\\dfrac{1-\\cos x}{x^2}\\)",
+      f: (x) => (Math.abs(x) < 1e-9 ? 0.5 : (1 - Math.cos(x)) / (x * x)),
+      c: 0, L: 0.5,
+      xMin: -6, xMax: 6, yMin: -0.1, yMax: 1.1,
+      maxDelta: 5.9
+    }
+  };
+
+  const sequenceDefs = {
+    inv: { label: "\\(a_n=\\dfrac{1}{n}\\)", a: (n) => 1 / n, L: 0 },
+    ratio1: { label: "\\(a_n=\\dfrac{n+1}{n}\\)", a: (n) => (n + 1) / n, L: 1 },
+    ratio2: { label: "\\(a_n=\\dfrac{n}{n+1}\\)", a: (n) => n / (n + 1), L: 1 },
+    alt: { label: "\\(a_n=\\dfrac{(-1)^n}{n}\\)", a: (n) => Math.pow(-1, n) / n, L: 0 }
+  };
+
+  let xMin, xMax, yMin, yMax;
+
+  const EPS_MIN = 0.001;
+  const EPS_MAX = 1.2;
+
+  function sliderToEps(pos) {
+    const t = pos / 1000;
+    const logMin = Math.log10(EPS_MIN);
+    const logMax = Math.log10(EPS_MAX);
+    return Math.pow(10, logMax + t * (logMin - logMax));
+  }
+
+  function formatNum(x) {
+    const abs = Math.abs(x);
+    let decimals = 2;
+    if (abs === 0) decimals = 0;
+    else if (abs < 0.001) decimals = 6;
+    else if (abs < 0.01) decimals = 5;
+    else if (abs < 0.1) decimals = 4;
+    else if (abs < 1) decimals = 3;
+    return x.toFixed(decimals);
+  }
+
+  function sx(x) {
+    return padding + (x - xMin) / (xMax - xMin) * (width - padding * 2);
+  }
+
+  function sy(y) {
+    return height - padding - (y - yMin) / (yMax - yMin) * (height - padding * 2);
+  }
+
+  function buildLine(x1, y1, x2, y2, color, strokeWidth, opacity = "0.14") {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", strokeWidth);
+    line.setAttribute("stroke-opacity", opacity);
+    return line;
+  }
+
+  function buildCircle(cx, cy, r, fill) {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill", fill);
+    return circle;
+  }
+
+  function drawBackground(gxStep, gyStep) {
+    gridLayer.innerHTML = "";
+    axisLayer.innerHTML = "";
+
+    for (let gx = Math.ceil(xMin / gxStep) * gxStep; gx <= xMax; gx += gxStep) {
+      gridLayer.appendChild(buildLine(sx(gx), sy(yMin), sx(gx), sy(yMax), "#08363a", 1));
+    }
+    for (let gy = Math.ceil(yMin / gyStep) * gyStep; gy <= yMax; gy += gyStep) {
+      gridLayer.appendChild(buildLine(sx(xMin), sy(gy), sx(xMax), sy(gy), "#08363a", 1));
+    }
+
+    axisLayer.appendChild(buildLine(sx(xMin), sy(0), sx(xMax), sy(0), "#22201b", 2, "0.45"));
+    axisLayer.appendChild(buildLine(sx(0), sy(yMin), sx(0), sy(yMax), "#22201b", 2, "0.45"));
+  }
+
+  function pathForFunction(fn) {
+    const points = [];
+    const step = (xMax - xMin) / 500;
+    for (let px = xMin; px <= xMax; px += step) {
+      points.push(`${sx(px)},${sy(fn(px))}`);
+    }
+    return "M " + points.join(" L ");
+  }
+
+  // 与えられた eps に対し、|f(x)-L|<eps を 0<|x-c|<delta で満たす最大 delta を二分探索で求める
+  function findDelta(fnDef, eps) {
+    const { f, c, L, maxDelta } = fnDef;
+
+    function holds(delta) {
+      const samples = 60;
+      for (let i = 1; i <= samples; i += 1) {
+        const t = (i / samples) * delta;
+        if (t < 1e-6) continue;
+        if (Math.abs(f(c + t) - L) >= eps) return false;
+        if (Math.abs(f(c - t) - L) >= eps) return false;
+      }
+      return true;
+    }
+
+    if (!holds(1e-7)) return 0;
+
+    let lo = 0, hi = maxDelta;
+    for (let iter = 0; iter < 40; iter += 1) {
+      const mid = (lo + hi) / 2;
+      if (holds(mid)) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  function findN(seqDef, eps, maxN) {
+    const { a, L } = seqDef;
+    for (let N = 1; N <= maxN; N += 1) {
+      let ok = true;
+      for (let n = N; n <= maxN; n += 1) {
+        if (Math.abs(a(n) - L) >= eps) { ok = false; break; }
+      }
+      if (ok) return N;
+    }
+    return null;
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function updateFunction() {
+    const fnDef = functionDefs[functionSelect.value];
+    const eps = sliderToEps(Number(epsSlider.value));
+    xMin = fnDef.xMin; xMax = fnDef.xMax; yMin = fnDef.yMin; yMax = fnDef.yMax;
+
+    const gxStep = (xMax - xMin) > 8 ? 2 : 1;
+    const gyStep = (yMax - yMin) > 6 ? 2 : 1;
+    drawBackground(gxStep, gyStep);
+
+    curvePath.setAttribute("d", pathForFunction(fnDef.f));
+    dotLayer.innerHTML = "";
+    pointMarker.style.display = "block";
+    pointMarker.setAttribute("cx", sx(fnDef.c));
+    pointMarker.setAttribute("cy", sy(fnDef.L));
+
+    const delta = findDelta(fnDef, eps);
+
+    epsBand.setAttribute("x", sx(xMin));
+    epsBand.setAttribute("y", sy(fnDef.L + eps));
+    epsBand.setAttribute("width", sx(xMax) - sx(xMin));
+    epsBand.setAttribute("height", sy(fnDef.L - eps) - sy(fnDef.L + eps));
+    epsBand.style.display = "block";
+
+    if (delta > 0) {
+      deltaBand.setAttribute("x", sx(fnDef.c - delta));
+      deltaBand.setAttribute("y", sy(yMax));
+      deltaBand.setAttribute("width", sx(fnDef.c + delta) - sx(fnDef.c - delta));
+      deltaBand.setAttribute("height", sy(yMin) - sy(yMax));
+      deltaBand.style.display = "block";
+      resultReadout.textContent = `\\(\\varepsilon = ${formatNum(eps)}\\) に対して、\\(\\delta \\approx ${formatNum(delta)}\\) を取れば十分です。`;
+      detailReadout.textContent = `\\(0 < |x - ${fnDef.c}| < ${formatNum(delta)}\\) の範囲で、グラフは横帯の中に収まっています。`;
+    } else {
+      deltaBand.style.display = "none";
+      resultReadout.textContent = `この \\(\\varepsilon\\) では、表示範囲内に十分小さい \\(\\delta\\) が見つかりませんでした。\\(\\varepsilon\\) を大きくしてみてください。`;
+      detailReadout.textContent = "";
+    }
+
+    targetLineX.setAttribute("x1", sx(xMin)); targetLineX.setAttribute("x2", sx(xMax));
+    targetLineX.setAttribute("y1", sy(fnDef.L)); targetLineX.setAttribute("y2", sy(fnDef.L));
+    targetLineX.style.display = "block";
+    targetLineY.setAttribute("y1", sy(yMin)); targetLineY.setAttribute("y2", sy(yMax));
+    targetLineY.setAttribute("x1", sx(fnDef.c)); targetLineY.setAttribute("x2", sx(fnDef.c));
+    targetLineY.style.display = "block";
+
+    formulaReadout.textContent = fnDef.label;
+    limitReadout.textContent = `\\(\\displaystyle\\lim_{x \\to ${fnDef.c}} f(x) = ${fnDef.L}\\)`;
+
+    renderMathText();
+  }
+
+  function updateSequence() {
+    const seqDef = sequenceDefs[sequenceSelect.value];
+    const eps = sliderToEps(Number(epsSlider.value));
+    const maxN = 60;
+
+    xMin = 0; xMax = maxN + 1;
+    const values = [];
+    for (let n = 1; n <= maxN; n += 1) values.push(seqDef.a(n));
+    const vMin = Math.min(...values, seqDef.L);
+    const vMax = Math.max(...values, seqDef.L);
+    const margin = Math.max(0.2, (vMax - vMin) * 0.15);
+    yMin = vMin - margin; yMax = vMax + margin;
+
+    drawBackground(10, Math.max(0.2, Math.round((yMax - yMin) / 5 * 10) / 10));
+
+    curvePath.setAttribute("d", "");
+    pointMarker.style.display = "none";
+
+    dotLayer.innerHTML = "";
+    const N = findN(seqDef, eps, maxN);
+
+    for (let n = 1; n <= maxN; n += 1) {
+      const inBand = Math.abs(values[n - 1] - seqDef.L) < eps;
+      const pastN = N !== null && n >= N;
+      const color = inBand ? (pastN ? "#2f7d4a" : "#0d5c63") : "#d08c60";
+      dotLayer.appendChild(buildCircle(sx(n), sy(values[n - 1]), 4.5, color));
+    }
+
+    epsBand.setAttribute("x", sx(xMin));
+    epsBand.setAttribute("y", sy(seqDef.L + eps));
+    epsBand.setAttribute("width", sx(xMax) - sx(xMin));
+    epsBand.setAttribute("height", sy(seqDef.L - eps) - sy(seqDef.L + eps));
+    epsBand.style.display = "block";
+    deltaBand.style.display = "none";
+
+    targetLineX.setAttribute("x1", sx(xMin)); targetLineX.setAttribute("x2", sx(xMax));
+    targetLineX.setAttribute("y1", sy(seqDef.L)); targetLineX.setAttribute("y2", sy(seqDef.L));
+    targetLineX.style.display = "block";
+
+    if (N !== null) {
+      targetLineY.setAttribute("y1", sy(yMin)); targetLineY.setAttribute("y2", sy(yMax));
+      targetLineY.setAttribute("x1", sx(N - 0.5)); targetLineY.setAttribute("x2", sx(N - 0.5));
+      targetLineY.style.display = "block";
+      resultReadout.textContent = `\\(\\varepsilon = ${formatNum(eps)}\\) に対して、\\(N = ${N}\\) 以降はすべて横帯の中に留まります。`;
+      detailReadout.textContent = `緑の点が \\(n \\ge N\\) の範囲です。橙の点は帯の外に出ている項を表します。`;
+    } else {
+      targetLineY.style.display = "none";
+      resultReadout.textContent = `表示した範囲（\\(n \\le ${maxN}\\)）内では、条件を満たす \\(N\\) が見つかりませんでした。\\(\\varepsilon\\) を大きくするか、他の数列を試してください。`;
+      detailReadout.textContent = "";
+    }
+
+    formulaReadout.textContent = seqDef.label;
+    limitReadout.textContent = `\\(\\displaystyle\\lim_{n \\to \\infty} a_n = ${seqDef.L}\\)`;
+
+    renderMathText();
+  }
+
+  function update() {
+    const mode = modeSelect.value;
+    const eps = sliderToEps(Number(epsSlider.value));
+    epsReadout.textContent = `ε = ${formatNum(eps)}`;
+
+    functionControls.style.display = mode === "function" ? "block" : "none";
+    sequenceControls.style.display = mode === "sequence" ? "block" : "none";
+
+    if (mode === "function") {
+      updateFunction();
+    } else {
+      updateSequence();
+    }
+  }
+
+  modeSelect.addEventListener("change", update);
+  functionSelect.addEventListener("change", update);
+  sequenceSelect.addEventListener("change", update);
+  epsSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

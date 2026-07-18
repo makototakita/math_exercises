@@ -1,0 +1,97 @@
+{% extends "math_layout.html" %}
+
+{% block title %}偏微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>偏微分は、片方を固定してもう片方だけを見る計算です。</h1>
+    <p>2変数関数で迷いやすいのは、どちらの変数を動かしているかを見失うことです。このページでは、偏導関数の基本姿勢を先に整理してから演習に入れます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/partial_visual">視覚で学ぶ偏微分へ</a>
+        <a class="quick-link" href="/gradient">勾配・方向微分へ</a>
+        <a class="quick-link" href="/chain_rule">連鎖律へ</a>
+        <a class="quick-link" href="/extremum2">2変数極値へ進む</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>偏微分の考え方</h2>
+        <p>$f(x, y)$ を $x$ で偏微分するときは、$y$ を定数として扱います。逆に $y$ で偏微分するときは、$x$ を定数として扱います。</p>
+        <div class="formula-list">
+            <div class="formula-item">$ \frac{\partial}{\partial x}(x^m y^n) = m x^{m-1} y^n $</div>
+            <div class="formula-item">$ \frac{\partial}{\partial y}(x^m y^n) = n x^m y^{n-1} $</div>
+            <div class="formula-item">合成関数や積では、1変数の微分と同じ規則を使える。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $f(x,y)=x^2y+\sin(xy)$ の偏導関数を求める。</p>
+            <p>考え方: $x$ で微分するときは $y$ を定数として扱う。$y$ で微分するときは逆。</p>
+            <p>解答: $\partial_x f = 2xy + y\cos(xy),\ \partial_y f = x^2 + x\cos(xy)$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>確認ポイント</h2>
+        <div class="note-box">
+            <p>途中式で「今は $x$ を見ている」「今は $y$ を見ている」と意識すると、符号や係数のミスが減ります。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$x$ で偏微分しているのに $y$ の指数を下げる。</div>
+            <div class="mistake-item">$xy$ の微分で、定数扱いする側を混同する。</div>
+            <div class="mistake-item">$\sin(xy)$ や $\log(x+y)$ で内側の微分を落とす。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の式を $x$ と $y$ でそれぞれ偏微分しなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 3 %}difficulty-basic{% elif key <= 6 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 3 %}基本{% elif key <= 6 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">${{ message[key].question }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>2つの偏導関数を並べて、どの項がどう変わったか確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 3 %}difficulty-basic{% elif key <= 6 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 3 %}基本{% elif key <= 6 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                \[ {{ message[key].question }} \]<br>
+                \[ \partial_x = {{ message[key].answer_x }} \]
+                \[ \partial_y = {{ message[key].answer_y }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

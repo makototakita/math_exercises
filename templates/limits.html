@@ -1,0 +1,106 @@
+{% extends "math_layout.html" %}
+
+{% block title %}極限 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>極限は、微分と積分の出発点にある考え方です。</h1>
+    <p>「$x$ を限りなく近づけたとき、$f(x)$ はどこへ向かうか」を扱います。代入できない $0/0$ の形をどう処理するか、無限遠での振る舞いをどう読むかを整理してから演習に入れます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/limits_visual">視覚で学ぶ極限へ</a>
+        <a class="quick-link" href="/lhopital">ロピタルの定理へ</a>
+        <a class="quick-link" href="/differential">微分の問題へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>直感的な意味</h2>
+        <p>$\lim_{x \to a} f(x) = L$ とは、「$x$ を $a$ に限りなく近づけたとき、$f(x)$ の値が $L$ に限りなく近づく」ことを意味します。重要なのは、$x=a$ での値そのものではなく、$a$ に近づく過程での振る舞いだという点です。</p>
+        <div class="formula-list">
+            <div class="formula-item">$f(a)$ が定義されていなくても、極限は存在しうる。</div>
+            <div class="formula-item">左右どちらから近づくかで値が異なる場合、極限は存在しない。</div>
+            <div class="formula-item">$x \to \infty$ では、$x$ を限りなく大きくしたときの行き先を見る。</div>
+        </div>
+        <h3>厳密な定義（$\varepsilon$-$\delta$ 論法）</h3>
+        <p>任意の $\varepsilon > 0$ に対して、ある $\delta > 0$ が存在し、$0 < |x - a| < \delta$ ならば $|f(x) - L| < \varepsilon$ が成り立つとき、$\lim_{x \to a} f(x) = L$ と定義します。「どれだけ厳しい許容誤差 $\varepsilon$ を課されても、それに応じた近さ $\delta$ を用意できる」という主張です。</p>
+        <h3>典型的な計算パターン</h3>
+        <ul>
+            <li>因数分解して約分する: $\displaystyle \lim_{x \to 1} \frac{x^2-1}{x-1} = \lim_{x \to 1}(x+1) = 2$</li>
+            <li>有名な極限を使う: $\displaystyle \lim_{x \to 0} \frac{\sin x}{x} = 1$</li>
+            <li>次数を比較する（無限遠）: $\displaystyle \lim_{x \to \infty} \frac{3x^2+1}{x^2-5} = 3$</li>
+            <li>有理化する: $\displaystyle \lim_{x \to \infty}\left(\sqrt{x^2+1}-x\right) = 0$</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\displaystyle \lim_{x \to 2} \frac{x^2-4}{x-2}$ を求める。</p>
+            <p>考え方: $x=2$ を代入すると $0/0$ になり、そのままでは計算できない。分子を因数分解して約分する。</p>
+            <p>解答: $\displaystyle \frac{x^2-4}{x-2} = \frac{(x-2)(x+2)}{x-2} = x+2 \to 4$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>不定形とは</h2>
+        <div class="note-box">
+            <p>$0/0$ や $\infty/\infty$ のように、代入しただけでは値が定まらない形を不定形と呼びます。不定形が出たら「まだ計算が終わっていない」というサインです。因数分解、有理化、有名な極限の利用などで形を変えてから、改めて代入します。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$0/0$ の形が出た時点で、答えを $0$ や未定義と決めつける。</div>
+            <div class="mistake-item">$x \to \infty$ の極限で、最高次の項だけに着目せず全項を律儀に計算しようとする。</div>
+            <div class="mistake-item">片側極限が異なるのに、極限が存在すると誤って判断する。</div>
+            <div class="mistake-item">$\sin x / x \to 1$ を、角度の単位（ラジアン）を忘れて適用する。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>次の極限を求めなさい。$x \to \infty$ の場合や片側極限も含まれます。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 5 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 5 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $\displaystyle \lim_{ {{ message[key].arrow }} } {{ message[key].question }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>不定形をどう解消したかを、自分の答案と照らして確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 5 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 5 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $\displaystyle \lim_{ {{ message[key].arrow }} } {{ message[key].question }} = {{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

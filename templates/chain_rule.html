@@ -1,0 +1,123 @@
+{% extends "math_layout.html" %}
+
+{% block title %}連鎖律（多変数） | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>変数が変数を通じて変わるときも、連鎖律でつなげる。</h1>
+    <p>$z=f(x,y)$ で、さらに $x,y$ がそれぞれ別の変数の関数になっている場合、すべての経路をたどって足し合わせるのが多変数の連鎖律です。ニューラルネットワークの誤差逆伝播も、この考え方の延長線上にあります。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/partial">偏微分の問題へ</a>
+        <a class="quick-link" href="/implicit">陰関数微分へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>2つの形</h2>
+        <div class="formula-list">
+            <div class="formula-item">1変数を経由: $z=f(x,y),\ x=x(t),\ y=y(t)$ のとき $\dfrac{dz}{dt} = \dfrac{\partial f}{\partial x}\dfrac{dx}{dt} + \dfrac{\partial f}{\partial y}\dfrac{dy}{dt}$</div>
+            <div class="formula-item">2変数を経由: $z=f(x,y),\ x=x(s,t),\ y=y(s,t)$ のとき $\dfrac{\partial z}{\partial s} = \dfrac{\partial f}{\partial x}\dfrac{\partial x}{\partial s} + \dfrac{\partial f}{\partial y}\dfrac{\partial y}{\partial s}$（$t$ についても同様）</div>
+        </div>
+        <p>どちらも「$z$ に到達する経路をすべて数え上げて、経路ごとの変化率を掛けて足す」という同じ発想です。</p>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $z=x^2y,\ x=t^2,\ y=\sin t$ のとき $\dfrac{dz}{dt}$ を求める。</p>
+            <p>考え方: $\dfrac{\partial z}{\partial x}=2xy,\ \dfrac{\partial z}{\partial y}=x^2,\ \dfrac{dx}{dt}=2t,\ \dfrac{dy}{dt}=\cos t$。</p>
+            <p>解答: $\dfrac{dz}{dt} = 2xy\cdot 2t + x^2\cos t = 4t^3\sin t + t^4\cos t$（$x=t^2,y=\sin t$ を代入済み）</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>経路図で考える</h2>
+        <div class="note-box">
+            <p>$z \to x \to t$ と $z \to y \to t$ の2本の経路があるとイメージすると、足し合わせを忘れにくくなります。経由変数が増えても、経路の数だけ項を足すという発想は変わりません。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$x$ 経由の項だけ計算して、$y$ 経由の項を足し忘れる。</div>
+            <div class="mistake-item">$\partial z/\partial s$ を求めるときに、$t$ に関する微分を混ぜて使ってしまう。</div>
+            <div class="mistake-item">代入前の式のまま答えとし、$t$（または $s,t$）だけの式に整理しない。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>与えられた $z, x, y$ の関係から、指定された微分を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if message[key].mode == 'single' %}difficulty-basic{% else %}difficulty-standard{% endif %}">{% if message[key].mode == 'single' %}dz/dt 型{% else %}偏微分型{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                ${{ message[key].question }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>経路ごとの項をすべて足せているか確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if message[key].mode == 'single' %}difficulty-basic{% else %}difficulty-standard{% endif %}">{% if message[key].mode == 'single' %}dz/dt 型{% else %}偏微分型{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                ${{ message[key].question }}$<br><br>
+                <strong>1. まず $z=f(x,y)$ を偏微分する</strong><br>
+                $\partial_x z = {{ message[key].fx }},\quad \partial_y z = {{ message[key].fy }}$
+                <br><br>
+                {% if message[key].mode == 'single' %}
+                <strong>2. $x,y$ を $t$ で微分する</strong><br>
+                $\dfrac{dx}{dt} = {{ message[key].dxdt }},\quad \dfrac{dy}{dt} = {{ message[key].dydt }}$
+                <br><br>
+                <strong>3. 連鎖律で組み立てる</strong><br>
+                $\dfrac{dz}{dt} = (\partial_x z)\dfrac{dx}{dt} + (\partial_y z)\dfrac{dy}{dt} = {{ message[key].raw }}$
+                <br><br>
+                <strong>4. $x,y$ を $t$ の式に戻す</strong><br>
+                $= {{ message[key].substituted }}$
+                <br><br>
+                <strong>5. 整理する</strong>
+                {% else %}
+                <strong>2. $x,y$ を $s,t$ で微分する</strong><br>
+                $\dfrac{\partial x}{\partial s} = {{ message[key].dxds }},\quad \dfrac{\partial y}{\partial s} = {{ message[key].dyds }}$<br>
+                $\dfrac{\partial x}{\partial t} = {{ message[key].dxdt }},\quad \dfrac{\partial y}{\partial t} = {{ message[key].dydt }}$
+                <br><br>
+                <strong>3. 連鎖律で組み立てる</strong><br>
+                $\partial_s z = (\partial_x z)\dfrac{\partial x}{\partial s} + (\partial_y z)\dfrac{\partial y}{\partial s} = {{ message[key].raw_s }}$<br>
+                $\partial_t z = (\partial_x z)\dfrac{\partial x}{\partial t} + (\partial_y z)\dfrac{\partial y}{\partial t} = {{ message[key].raw_t }}$
+                <br><br>
+                <strong>4. $x,y$ を $s,t$ の式に戻す</strong><br>
+                $\partial_s z = {{ message[key].substituted_s }},\quad \partial_t z = {{ message[key].substituted_t }}$
+                <br><br>
+                <strong>5. 整理する</strong>
+                {% endif %}
+                <div class="note-box" style="margin-top: 8px;">$ {{ message[key].answer }} $</div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

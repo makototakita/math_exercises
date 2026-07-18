@@ -1,0 +1,96 @@
+{% extends "math_layout.html" %}
+
+{% block title %}陰関数微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>$y$ について解けなくても、$dy/dx$ は求められる。</h1>
+    <p>$F(x,y)=0$ の形で $x$ と $y$ が絡み合っている式では、$y=f(x)$ の形に直せなくても、両辺を $x$ で微分すれば $dy/dx$ を求められます。円や複雑な曲線の接線の傾きを求める場面で使います。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/chain_rule">連鎖律に戻る（前提知識）</a>
+        <a class="quick-link" href="/gradient">次に勾配・方向微分へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>考え方</h2>
+        <p>$y=y(x)$ とみなして $F(x,y(x))=0$ を $x$ で微分すると、多変数の連鎖律（$z=F(x,y)$ で $x=x,\ y=y(x)$ の場合）から $\dfrac{dF}{dx} = F_x + F_y\dfrac{dy}{dx} = 0$ が得られます。これを $\dfrac{dy}{dx}$ について解くと次の式になります。</p>
+        <div class="formula-list">
+            <div class="formula-item">$ \dfrac{dy}{dx} = -\dfrac{F_x}{F_y} $（$F_x, F_y$ はそれぞれ $x, y$ による偏微分）</div>
+            <div class="formula-item">$y$ を明示的に解く必要がない。</div>
+            <div class="formula-item">$F_y=0$ となる点では、この式は使えない（接線が垂直になる可能性がある）。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $x^2+y^2=4$ のとき $\dfrac{dy}{dx}$ を求める。</p>
+            <p>考え方: 両辺を $x$ で微分すると $2x + 2y\dfrac{dy}{dx}=0$。</p>
+            <p>解答: $\dfrac{dy}{dx} = -\dfrac{x}{y}$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>公式との対応</h2>
+        <div class="note-box">
+            <p>$F(x,y)=f(x,y)-\big(\text{右辺}\big)$ と置けば、$F_x=-Fx$ の計算はいつもの偏微分と同じです。「$y$ を含む項を微分するときは $dy/dx$ を掛け忘れない」という1点だけを意識すれば、通常の微分計算と変わりません。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$y$ を含む項を微分するとき、$dy/dx$ を掛け忘れる。</div>
+            <div class="mistake-item">積の微分公式を使うべき箇所（例: $xy$ の項）で、片方だけ微分してしまう。</div>
+            <div class="mistake-item">$F_x/F_y$ の符号を反転し忘れる。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>次の式で定まる陰関数について、$\dfrac{dy}{dx}$ を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 5 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 5 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                ${{ message[key].question }} = 0$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>$dy/dx$ を掛ける項を落としていないか確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 5 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 5 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                ${{ message[key].question }} = 0$<br>
+                $\dfrac{dy}{dx} = {{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

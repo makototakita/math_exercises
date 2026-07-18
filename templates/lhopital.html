@@ -1,0 +1,96 @@
+{% extends "math_layout.html" %}
+
+{% block title %}ロピタルの定理 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>不定形が出たら、分子分母をそれぞれ微分する。</h1>
+    <p>因数分解や有理化では処理しづらい $0/0$、$\infty/\infty$ の不定形も、ロピタルの定理を使えば見通しよく計算できます。適用条件を確認したうえで演習に入れる構成にしています。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/limits">極限の問題へ</a>
+        <a class="quick-link" href="/limits_visual">視覚で学ぶ極限へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>定理の内容</h2>
+        <p>$x \to a$ のとき $f(x) \to 0,\ g(x) \to 0$（または両方とも $\pm\infty$）であり、$g'(x) \ne 0$ かつ $\displaystyle \lim_{x \to a} \frac{f'(x)}{g'(x)}$ が存在するならば、</p>
+        <div class="formula-list">
+            <div class="formula-item">$ \displaystyle \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)} $</div>
+            <div class="formula-item">右辺がまた不定形になるなら、条件を満たす限り繰り返し適用できる。</div>
+            <div class="formula-item">$x \to \infty$ や片側極限でも同じ形で使える。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\displaystyle \lim_{x \to 0} \frac{e^x - 1 - x}{x^2}$ を求める。</p>
+            <p>考え方: $x=0$ を代入すると $0/0$。分子分母を微分すると $\dfrac{e^x - 1}{2x}$ となり、これも $0/0$ なのでもう一度微分する。</p>
+            <p>解答: $\dfrac{e^x - 1}{2x} \to \dfrac{e^x}{2} \to \dfrac{1}{2}$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>使う前に確認すること</h2>
+        <div class="note-box">
+            <p>ロピタルの定理が使えるのは、不定形 $0/0$ または $\infty/\infty$ のときだけです。代入して値が確定するなら、そのまま代入すれば十分で、ロピタルの定理は不要です。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">不定形でないのに機械的に分子分母を微分してしまう。</div>
+            <div class="mistake-item">商の微分公式と混同し、分子分母を別々に微分せず全体を微分してしまう。</div>
+            <div class="mistake-item">1回微分しても不定形のままなのに、そこで計算をやめてしまう。</div>
+            <div class="mistake-item">$0 \times \infty$ の形を、そのままロピタルの定理に当てはめようとする（先に分数の形に書き換える必要がある）。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>次の極限をロピタルの定理を使って求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $\displaystyle \lim_{x \to {{ message[key].point }}} {{ message[key].question }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>何回微分すれば不定形が解消するか、自分の答案と照らして確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $\displaystyle \lim_{x \to {{ message[key].point }}} {{ message[key].question }} = {{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

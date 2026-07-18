@@ -1,0 +1,350 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ勾配・方向微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>勾配は矢印であり、方向微分はその矢印への射影です。</h1>
+    <p>観察点での勾配ベクトル $\nabla f$ をヒートマップ上に矢印で表示し、方向 $\theta$ を変えると方向微分 $D_{\mathbf{u}}f$ がどう変化するかを、右側のグラフで同時に確認できます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/gradient">勾配・方向微分の問題へ</a>
+        <a class="quick-link" href="/partial_visual">視覚で学ぶ偏微分へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「関数」を選ぶ。</li>
+            <li>スライダー $a, b$ で観察点を動かす。濃い矢印（勾配 $\nabla f$）は自動的に決まる。</li>
+            <li>スライダー $\theta$ で方向ベクトル（薄い矢印）を回転させる。</li>
+            <li>右のグラフで、$\theta$ を動かしたときに方向微分 $D_{\mathbf{u}}f$ の値がどう変化するかを見る。2本の矢印が重なる角度で最大になることを確認する。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 方向微分の定義式 $D_{\mathbf{u}}f = \nabla f \cdot \mathbf{u}$ を覚えても、「なぜ勾配の向きで最大になるのか」は直感的に分かりにくいものです。方向を実際に回転させて $D_{\mathbf{u}}f$ の値がサインカーブ状に変化する様子を見せることで、内積の性質（$\cos\theta$ で最大・最小が決まること）を体感してもらうことを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>方向ベクトルを勾配と同じ向きに合わせると、方向微分は最大値 $|\nabla f|$ を取ります。逆向きにすると最小値 $-|\nabla f|$、垂直にすると $0$ になります。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>勾配降下法は、このグラフでいう「$D_{\mathbf{u}}f$ が最小になる方向」、つまり勾配の逆方向へ進むアルゴリズムです。</p>
+        </div>
+        <ul>
+            <li>方向微分が $0$ になる方向は、等高線（$f$ が一定の曲線）の接線方向に一致する。</li>
+            <li>勾配の大きさ $|\nabla f|$ は、その点での最大変化率を表す。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>関数・観察点・方向を変えながら、勾配と方向微分の関係を見てください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="function-select"><strong>関数</strong></label><br>
+                <select id="function-select">
+                    <option value="paraboloid">\(f(x,y)=x^2+y^2\)</option>
+                    <option value="saddle">\(f(x,y)=x^2-y^2\)</option>
+                    <option value="wave">\(f(x,y)=\sin x \cos y\)</option>
+                    <option value="product">\(f(x,y)=\dfrac{xy}{2}\)</option>
+                </select>
+                <br><br>
+                <label for="a-slider"><strong>観察点 \(x=a\)</strong></label><br>
+                <input id="a-slider" type="range" min="-3" max="3" step="0.1" value="1.0">
+                <div id="a-readout">a = 1.0</div>
+                <br>
+                <label for="b-slider"><strong>観察点 \(y=b\)</strong></label><br>
+                <input id="b-slider" type="range" min="-3" max="3" step="0.1" value="1.0">
+                <div id="b-readout">b = 1.0</div>
+                <br>
+                <label for="theta-slider"><strong>方向 \(\theta\)</strong></label><br>
+                <input id="theta-slider" type="range" min="0" max="360" step="1" value="45">
+                <div id="theta-readout">θ = 45°</div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(f(x,y)=x^2+y^2\)</p>
+                <p id="grad-readout">\(\nabla f(a,b) = (2.00, 2.00)\)</p>
+                <p id="normg-readout">\(|\nabla f(a,b)| = 2.83\)</p>
+                <p id="duf-readout">\(D_{\mathbf{u}}f(a,b) = 2.83\)</p>
+                <p id="hint-readout">方向を勾配と揃えると最大になります。</p>
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 18px; align-items: start;">
+            <div class="example-card">
+                <p><strong>ヒートマップと勾配ベクトル</strong></p>
+                <svg id="heatmap-plot" viewBox="0 0 400 400" width="100%" role="img" aria-label="勾配ベクトルのヒートマップ">
+                    <g id="heat-layer"></g>
+                    <circle id="heat-point" r="6" fill="#08363a" stroke="#fff7de" stroke-width="1.5"></circle>
+                    <line id="grad-arrow" stroke="#08363a" stroke-width="3"></line>
+                    <polygon id="grad-arrowhead" fill="#08363a"></polygon>
+                    <line id="dir-arrow" stroke="#d08c60" stroke-width="3" stroke-dasharray="0"></line>
+                    <polygon id="dir-arrowhead" fill="#d08c60"></polygon>
+                </svg>
+            </div>
+
+            <div class="example-card">
+                <p><strong>\(D_{\mathbf{u}}f(a,b)\) の \(\theta\) 依存性</strong></p>
+                <svg id="duf-plot" viewBox="0 0 400 260" width="100%" role="img" aria-label="方向微分と角度の関係">
+                    <g id="duf-grid"></g>
+                    <path id="duf-curve" fill="none" stroke="#0d5c63" stroke-width="3"></path>
+                    <line id="duf-theta-line" stroke="#22201b" stroke-width="1.4" stroke-dasharray="6 5" stroke-opacity="0.6"></line>
+                    <circle id="duf-point" r="5.5" fill="#d08c60"></circle>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Maximum</div>
+                <h3>矢印が重なると最大</h3>
+                <p>薄い矢印（方向）を濃い矢印（勾配）に重ねると、右のグラフの点が山の頂上に来ます。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Zero</div>
+                <h3>垂直にすると 0</h3>
+                <p>方向を勾配に対して垂直にすると、$D_{\mathbf{u}}f=0$ になります。これは等高線に沿う方向です。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Minimum</div>
+                <h3>逆向きにすると最小</h3>
+                <p>勾配の逆方向は、最も急に値が減る方向です。勾配降下法はこの方向を使います。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const heatLayer = document.getElementById("heat-layer");
+  const heatPoint = document.getElementById("heat-point");
+  const gradArrow = document.getElementById("grad-arrow");
+  const gradArrowhead = document.getElementById("grad-arrowhead");
+  const dirArrow = document.getElementById("dir-arrow");
+  const dirArrowhead = document.getElementById("dir-arrowhead");
+
+  const dufGrid = document.getElementById("duf-grid");
+  const dufCurve = document.getElementById("duf-curve");
+  const dufThetaLine = document.getElementById("duf-theta-line");
+  const dufPoint = document.getElementById("duf-point");
+
+  const functionSelect = document.getElementById("function-select");
+  const aSlider = document.getElementById("a-slider");
+  const bSlider = document.getElementById("b-slider");
+  const thetaSlider = document.getElementById("theta-slider");
+  const aReadout = document.getElementById("a-readout");
+  const bReadout = document.getElementById("b-readout");
+  const thetaReadout = document.getElementById("theta-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const gradReadout = document.getElementById("grad-readout");
+  const normgReadout = document.getElementById("normg-readout");
+  const dufReadout = document.getElementById("duf-readout");
+  const hintReadout = document.getElementById("hint-readout");
+
+  const domain = { min: -3, max: 3 };
+
+  const functionDefs = {
+    paraboloid: { label: "\\(f(x,y)=x^2+y^2\\)", f: (x, y) => x*x + y*y, dfdx: (x, y) => 2*x, dfdy: (x, y) => 2*y },
+    saddle: { label: "\\(f(x,y)=x^2-y^2\\)", f: (x, y) => x*x - y*y, dfdx: (x, y) => 2*x, dfdy: (x, y) => -2*y },
+    wave: { label: "\\(f(x,y)=\\sin x \\cos y\\)", f: (x, y) => Math.sin(x)*Math.cos(y), dfdx: (x, y) => Math.cos(x)*Math.cos(y), dfdy: (x, y) => -Math.sin(x)*Math.sin(y) },
+    product: { label: "\\(f(x,y)=\\dfrac{xy}{2}\\)", f: (x, y) => (x*y)/2, dfdx: (x, y) => y/2, dfdy: (x, y) => x/2 }
+  };
+
+  const heatSize = 400;
+  const cellCount = 36;
+  const cell = heatSize / cellCount;
+
+  function hx(x) { return (x - domain.min) / (domain.max - domain.min) * heatSize; }
+  function hy(y) { return heatSize - (y - domain.min) / (domain.max - domain.min) * heatSize; }
+
+  function lerp(c1, c2, t) { return [0, 1, 2].map((i) => Math.round(c1[i] + (c2[i] - c1[i]) * t)); }
+
+  function colorFor(value, scale) {
+    const white = [255, 253, 246];
+    const neg = [13, 92, 99];
+    const pos = [208, 140, 96];
+    const t = scale === 0 ? 0 : Math.max(-1, Math.min(1, value / scale));
+    const rgb = t >= 0 ? lerp(white, pos, t) : lerp(white, neg, -t);
+    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  }
+
+  function drawHeatmap(fnDef) {
+    heatLayer.innerHTML = "";
+    let maxAbs = 0;
+    const values = [];
+    for (let i = 0; i < cellCount; i += 1) {
+      const row = [];
+      const x = domain.min + (i + 0.5) / cellCount * (domain.max - domain.min);
+      for (let j = 0; j < cellCount; j += 1) {
+        const y = domain.min + (j + 0.5) / cellCount * (domain.max - domain.min);
+        const v = fnDef.f(x, y);
+        row.push(v);
+        if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+      }
+      values.push(row);
+    }
+    for (let i = 0; i < cellCount; i += 1) {
+      for (let j = 0; j < cellCount; j += 1) {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", i * cell);
+        rect.setAttribute("y", heatSize - (j + 1) * cell);
+        rect.setAttribute("width", cell + 0.6);
+        rect.setAttribute("height", cell + 0.6);
+        rect.setAttribute("fill", colorFor(values[i][j], maxAbs));
+        heatLayer.appendChild(rect);
+      }
+    }
+  }
+
+  function setArrow(lineEl, headEl, x0, y0, x1, y1, size) {
+    lineEl.setAttribute("x1", x0); lineEl.setAttribute("y1", y0);
+    lineEl.setAttribute("x2", x1); lineEl.setAttribute("y2", y1);
+    const angle = Math.atan2(y1 - y0, x1 - x0);
+    const p1x = x1 - size * Math.cos(angle - Math.PI / 7);
+    const p1y = y1 - size * Math.sin(angle - Math.PI / 7);
+    const p2x = x1 - size * Math.cos(angle + Math.PI / 7);
+    const p2y = y1 - size * Math.sin(angle + Math.PI / 7);
+    headEl.setAttribute("points", `${x1},${y1} ${p1x},${p1y} ${p2x},${p2y}`);
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function update() {
+    const fnDef = functionDefs[functionSelect.value];
+    const a = Number(aSlider.value);
+    const b = Number(bSlider.value);
+    const thetaDeg = Number(thetaSlider.value);
+    const theta = thetaDeg * Math.PI / 180;
+
+    aReadout.textContent = `a = ${a.toFixed(1)}`;
+    bReadout.textContent = `b = ${b.toFixed(1)}`;
+    thetaReadout.textContent = `θ = ${thetaDeg}°`;
+
+    drawHeatmap(fnDef);
+
+    const fx = fnDef.dfdx(a, b);
+    const fy = fnDef.dfdy(a, b);
+    const normg = Math.sqrt(fx*fx + fy*fy);
+    const ux = Math.cos(theta), uy = Math.sin(theta);
+    const duf = fx*ux + fy*uy;
+
+    heatPoint.setAttribute("cx", hx(a));
+    heatPoint.setAttribute("cy", hy(b));
+
+    const scale = normg > 1e-9 ? Math.min(70, 40 * (1 + normg) / (1 + normg)) : 0;
+    const arrowLen = 55;
+    const gx1 = hx(a), gy1 = hy(b);
+    const gNormX = normg > 1e-9 ? fx / normg : 0;
+    const gNormY = normg > 1e-9 ? fy / normg : 0;
+    const gx2 = gx1 + gNormX * arrowLen;
+    const gy2 = gy1 - gNormY * arrowLen;
+    if (normg > 1e-9) {
+      gradArrow.style.display = "block"; gradArrowhead.style.display = "block";
+      setArrow(gradArrow, gradArrowhead, gx1, gy1, gx2, gy2, 10);
+    } else {
+      gradArrow.style.display = "none"; gradArrowhead.style.display = "none";
+    }
+
+    const dx2 = gx1 + ux * arrowLen;
+    const dy2 = gy1 - uy * arrowLen;
+    setArrow(dirArrow, dirArrowhead, gx1, gy1, dx2, dy2, 10);
+
+    formulaReadout.textContent = fnDef.label;
+    gradReadout.textContent = `\\(\\nabla f(a,b) = (${fx.toFixed(2)}, ${fy.toFixed(2)})\\)`;
+    normgReadout.textContent = `\\(|\\nabla f(a,b)| = ${normg.toFixed(2)}\\)`;
+    dufReadout.textContent = `\\(D_{\\mathbf{u}}f(a,b) = ${duf.toFixed(2)}\\)`;
+
+    const gradAngleDeg = ((Math.atan2(fy, fx) * 180 / Math.PI) + 360) % 360;
+    const diff = Math.min(Math.abs(thetaDeg - gradAngleDeg), 360 - Math.abs(thetaDeg - gradAngleDeg));
+    if (normg < 1e-6) {
+      hintReadout.textContent = "この点では勾配がほぼ0です。すべての方向で変化率が小さくなります。";
+    } else if (diff < 8) {
+      hintReadout.textContent = "方向がほぼ勾配と一致しています。方向微分が最大付近です。";
+    } else if (Math.abs(diff - 180) < 8) {
+      hintReadout.textContent = "方向が勾配とほぼ逆向きです。方向微分が最小付近です。";
+    } else if (Math.abs(diff - 90) < 8) {
+      hintReadout.textContent = "方向が勾配とほぼ垂直です。方向微分が0付近（等高線の方向）です。";
+    } else {
+      hintReadout.textContent = "方向を勾配の矢印に近づけると、方向微分が大きくなります。";
+    }
+
+    // D_u(theta) カーブ
+    const cW = 400, cH = 260, cPad = 30;
+    const thetas = [];
+    const dvals = [];
+    for (let i = 0; i <= 360; i += 2) {
+      const th = i * Math.PI / 180;
+      thetas.push(i);
+      dvals.push(fx * Math.cos(th) + fy * Math.sin(th));
+    }
+    const dMin = Math.min(...dvals, 0), dMax = Math.max(...dvals, 0);
+    const dMargin = Math.max(0.3, (dMax - dMin) * 0.15);
+    const yLo = dMin - dMargin, yHi = dMax + dMargin;
+
+    function csx(t) { return cPad + (t / 360) * (cW - 2*cPad); }
+    function csy(v) { return cH - cPad - (v - yLo) / (yHi - yLo) * (cH - 2*cPad); }
+
+    dufGrid.innerHTML = "";
+    [0, 90, 180, 270, 360].forEach((t) => {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", csx(t)); line.setAttribute("x2", csx(t));
+      line.setAttribute("y1", csy(yLo)); line.setAttribute("y2", csy(yHi));
+      line.setAttribute("stroke", "#08363a"); line.setAttribute("stroke-opacity", "0.12");
+      dufGrid.appendChild(line);
+    });
+    const zeroLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    zeroLine.setAttribute("x1", csx(0)); zeroLine.setAttribute("x2", csx(360));
+    zeroLine.setAttribute("y1", csy(0)); zeroLine.setAttribute("y2", csy(0));
+    zeroLine.setAttribute("stroke", "#22201b"); zeroLine.setAttribute("stroke-opacity", "0.4");
+    dufGrid.appendChild(zeroLine);
+
+    const points = thetas.map((t, idx) => `${csx(t)},${csy(dvals[idx])}`);
+    dufCurve.setAttribute("d", "M " + points.join(" L "));
+
+    dufThetaLine.setAttribute("x1", csx(thetaDeg)); dufThetaLine.setAttribute("x2", csx(thetaDeg));
+    dufThetaLine.setAttribute("y1", csy(yLo)); dufThetaLine.setAttribute("y2", csy(yHi));
+    dufPoint.setAttribute("cx", csx(thetaDeg)); dufPoint.setAttribute("cy", csy(duf));
+
+    renderMathText();
+  }
+
+  functionSelect.addEventListener("change", update);
+  aSlider.addEventListener("input", update);
+  bSlider.addEventListener("input", update);
+  thetaSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "math_layout.html" %}
+
+{% block title %}広義積分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>積分区間が無限、または被積分関数が発散していても、意味を持たせられる。</h1>
+    <p>積分区間が $\infty$ まで伸びていたり、端点で被積分関数が発散していたりする積分を広義積分と呼びます。極限を取って有限確定値になるかどうかを確認するのが基本の考え方です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/improper_integral_visual">視覚で学ぶ広義積分へ</a>
+        <a class="quick-link" href="/integrate">積分の問題へ</a>
+        <a class="quick-link" href="/series">無限級数へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>2つのタイプ</h2>
+        <div class="formula-list">
+            <div class="formula-item">無限区間: $ \displaystyle \int_{a}^{\infty} f(x)\,dx = \lim_{R \to \infty} \int_{a}^{R} f(x)\,dx $</div>
+            <div class="formula-item">端点で発散: $ \displaystyle \int_{a}^{b} f(x)\,dx = \lim_{\varepsilon \to 0^+} \int_{a+\varepsilon}^{b} f(x)\,dx $（$x=a$ で発散する場合）</div>
+        </div>
+        <p>極限が有限の値に収束すれば「収束する」、$\pm\infty$ に発散するか極限自体が存在しなければ「発散する」と判定します。</p>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\displaystyle \int_{1}^{\infty} \frac{1}{x^2}\,dx$ を求める。</p>
+            <p>考え方: $\displaystyle \int_{1}^{R} \frac{1}{x^2}\,dx = \left[-\frac{1}{x}\right]_1^R = 1 - \frac{1}{R}$。$R \to \infty$ で $\dfrac{1}{R}\to 0$ となる。</p>
+            <p>解答: $1$（収束する）</p>
+        </div>
+        <div class="example-card">
+            <p>問題: $\displaystyle \int_{1}^{\infty} \frac{1}{x}\,dx$ を求める。</p>
+            <p>考え方: $\displaystyle \int_{1}^{R} \frac{1}{x}\,dx = \log R \to \infty$。</p>
+            <p>解答: 発散</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>級数との対応</h2>
+        <div class="note-box">
+            <p>$\displaystyle \int_{1}^{\infty} \frac{1}{x^p}\,dx$ が $p>1$ で収束し $p\le1$ で発散するのは、p級数 $\sum 1/n^p$ の収束条件と一致します。積分判定法として、この対応関係は級数の収束判定にも使われます。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">被積分関数が積分区間の途中や端点で発散していることに気づかず、そのまま原始関数に代入してしまう。</div>
+            <div class="mistake-item">$\int 1/x^2$ の原始関数を求めるときに、符号を落とす。</div>
+            <div class="mistake-item">極限が $\infty$ になる場合と、極限自体が振動して存在しない場合を区別せず、両方「発散」とだけ書いて済ませる。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>次の広義積分の値を求めなさい。発散する場合は「発散」と答えなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $\displaystyle \int_{ {{ message[key].lower }} }^{ {{ message[key].upper }} } {{ message[key].question }}\,dx$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>発散する場合、その理由（原点で発散するか、無限区間で発散するか）も意識してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $\displaystyle \int_{ {{ message[key].lower }} }^{ {{ message[key].upper }} } {{ message[key].question }}\,dx = {{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,371 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ偏微分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>偏微分は、断面図の傾きとして見える。</h1>
+    <p>2変数関数 $f(x,y)$ を、色分けした等高図（ヒートマップ）と、$x$ または $y$ を固定した断面図で同時に見られるようにしました。断面の傾きが、そのまま偏導関数の値になります。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/partial">偏微分の問題へ</a>
+        <a class="quick-link" href="/extremum2">2変数極値へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「関数」を選ぶ。</li>
+            <li>スライダー $a, b$ を動かして観察点 $(a,b)$ を移動させる。ヒートマップの十字線がその点を示す。</li>
+            <li>下にある2つの断面図（$y=b$ 断面、$x=a$ 断面）を見て、それぞれの接線の傾きが $\partial f/\partial x$、$\partial f/\partial y$ に一致していることを確認する。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 「偏微分は他の変数を固定して1変数として微分する」と説明されても、実際に何をしているのか掴みにくいものです。2変数関数を軸に沿って実際に輪切りにした断面を見せることで、「偏微分＝その断面の中でのふつうの微分」であることを視覚的に納得してもらうことを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>例えば鞍点を持つ $f(x,y)=x^2-y^2$ では、$x$ 方向の断面は下に凸（谷）、$y$ 方向の断面は上に凸（山）になります。同じ点でも、どの方向を見るかで曲線の形がまったく違って見えることを確認してください。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>偏微分は、他の変数を固定して1変数の微分を行うだけです。しかし「今どちらを固定しているか」を見失うと、符号や係数を取り違えます。断面図はその混乱を防ぐ手がかりになります。</p>
+        </div>
+        <ul>
+            <li>勾配降下法では、各変数方向の偏微分（＝各断面の傾き）を使って更新方向を決める。</li>
+            <li>鞍点は、ある方向では極小、別の方向では極大に見える点として理解できる。</li>
+            <li>多変数の最適化の直感は、断面を切り替えながら考える練習で身につく。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>関数と観察点 $(a,b)$ を変えながら、ヒートマップと断面図を見比べてください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="function-select"><strong>関数</strong></label><br>
+                <select id="function-select">
+                    <option value="paraboloid">\(f(x,y)=x^2+y^2\)</option>
+                    <option value="saddle">\(f(x,y)=x^2-y^2\)</option>
+                    <option value="wave">\(f(x,y)=\sin x \cos y\)</option>
+                    <option value="product">\(f(x,y)=\dfrac{xy}{2}\)</option>
+                </select>
+                <br><br>
+
+                <label for="a-slider"><strong>観察点 \(x=a\)</strong></label><br>
+                <input id="a-slider" type="range" min="-3" max="3" step="0.1" value="1.0">
+                <div id="a-readout">a = 1.0</div>
+                <br>
+
+                <label for="b-slider"><strong>観察点 \(y=b\)</strong></label><br>
+                <input id="b-slider" type="range" min="-3" max="3" step="0.1" value="1.0">
+                <div id="b-readout">b = 1.0</div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(f(x,y)=x^2+y^2\)</p>
+                <p id="value-readout">\(f(a,b)=2.00\)</p>
+                <p id="dfdx-readout">\(\partial_x f(a,b)=2.00\)</p>
+                <p id="dfdy-readout">\(\partial_y f(a,b)=2.00\)</p>
+            </div>
+        </div>
+
+        <div class="card-grid" style="margin-top: 18px; align-items: start;">
+            <div class="example-card">
+                <p><strong>ヒートマップ（$f(x,y)$ の値）</strong></p>
+                <svg id="heatmap-plot" viewBox="0 0 400 400" width="100%" role="img" aria-label="2変数関数のヒートマップ">
+                    <g id="heat-layer"></g>
+                    <line id="cross-v" stroke="#22201b" stroke-width="1.4" stroke-dasharray="6 5" stroke-opacity="0.65"></line>
+                    <line id="cross-h" stroke="#22201b" stroke-width="1.4" stroke-dasharray="6 5" stroke-opacity="0.65"></line>
+                    <circle id="heat-point" r="6" fill="#08363a" stroke="#fff7de" stroke-width="1.5"></circle>
+                </svg>
+            </div>
+
+            <div>
+                <div class="example-card">
+                    <p><strong>\(y=b\) 断面: \(f(x,b)\)</strong></p>
+                    <svg id="cross-x-plot" viewBox="0 0 400 190" width="100%" role="img" aria-label="y固定の断面図">
+                        <g id="cx-grid"></g>
+                        <path id="cx-curve" fill="none" stroke="#0d5c63" stroke-width="3"></path>
+                        <path id="cx-tangent" fill="none" stroke="#d08c60" stroke-width="2.5" stroke-dasharray="8 6"></path>
+                        <circle id="cx-point" r="5.5" fill="#08363a"></circle>
+                    </svg>
+                </div>
+                <div class="example-card" style="margin-top: 14px;">
+                    <p><strong>\(x=a\) 断面: \(f(a,y)\)</strong></p>
+                    <svg id="cross-y-plot" viewBox="0 0 400 190" width="100%" role="img" aria-label="x固定の断面図">
+                        <g id="cy-grid"></g>
+                        <path id="cy-curve" fill="none" stroke="#0d5c63" stroke-width="3"></path>
+                        <path id="cy-tangent" fill="none" stroke="#d08c60" stroke-width="2.5" stroke-dasharray="8 6"></path>
+                        <circle id="cy-point" r="5.5" fill="#08363a"></circle>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Cross-section</div>
+                <h3>固定した変数は「今は動かさない」だけ</h3>
+                <p>$y=b$ 断面では $y$ を数として固定し、$x$ の1変数関数として微分します。断面図の曲線を追えば、この操作の意味がそのまま見えます。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Saddle point</div>
+                <h3>鞍点は方向によって顔が変わる</h3>
+                <p>$f(x,y)=x^2-y^2$ の原点は、$x$ 方向には最小、$y$ 方向には最大に見えます。極値の判定にヘッセ行列が必要な理由がここにあります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Gradient</div>
+                <h3>2つの偏微分をまとめたものが勾配</h3>
+                <p>$(\partial_x f, \partial_y f)$ は、最も値が急に増える方向を示します。最適化アルゴリズムはこの向きを手がかりに動きます。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const heatLayer = document.getElementById("heat-layer");
+  const crossV = document.getElementById("cross-v");
+  const crossH = document.getElementById("cross-h");
+  const heatPoint = document.getElementById("heat-point");
+
+  const cxGrid = document.getElementById("cx-grid");
+  const cxCurve = document.getElementById("cx-curve");
+  const cxTangent = document.getElementById("cx-tangent");
+  const cxPoint = document.getElementById("cx-point");
+
+  const cyGrid = document.getElementById("cy-grid");
+  const cyCurve = document.getElementById("cy-curve");
+  const cyTangent = document.getElementById("cy-tangent");
+  const cyPoint = document.getElementById("cy-point");
+
+  const functionSelect = document.getElementById("function-select");
+  const aSlider = document.getElementById("a-slider");
+  const bSlider = document.getElementById("b-slider");
+  const aReadout = document.getElementById("a-readout");
+  const bReadout = document.getElementById("b-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const valueReadout = document.getElementById("value-readout");
+  const dfdxReadout = document.getElementById("dfdx-readout");
+  const dfdyReadout = document.getElementById("dfdy-readout");
+
+  const domain = { min: -3, max: 3 };
+
+  const functionDefs = {
+    paraboloid: {
+      label: "\\(f(x,y)=x^2+y^2\\)",
+      f: (x, y) => x * x + y * y,
+      dfdx: (x, y) => 2 * x,
+      dfdy: (x, y) => 2 * y
+    },
+    saddle: {
+      label: "\\(f(x,y)=x^2-y^2\\)",
+      f: (x, y) => x * x - y * y,
+      dfdx: (x, y) => 2 * x,
+      dfdy: (x, y) => -2 * y
+    },
+    wave: {
+      label: "\\(f(x,y)=\\sin x \\cos y\\)",
+      f: (x, y) => Math.sin(x) * Math.cos(y),
+      dfdx: (x, y) => Math.cos(x) * Math.cos(y),
+      dfdy: (x, y) => -Math.sin(x) * Math.sin(y)
+    },
+    product: {
+      label: "\\(f(x,y)=\\dfrac{xy}{2}\\)",
+      f: (x, y) => (x * y) / 2,
+      dfdx: (x, y) => y / 2,
+      dfdy: (x, y) => x / 2
+    }
+  };
+
+  const heatSize = 400;
+  const cellCount = 36;
+  const cell = heatSize / cellCount;
+
+  function hx(x) {
+    return (x - domain.min) / (domain.max - domain.min) * heatSize;
+  }
+  function hy(y) {
+    return heatSize - (y - domain.min) / (domain.max - domain.min) * heatSize;
+  }
+
+  function lerp(c1, c2, t) {
+    return [0, 1, 2].map((i) => Math.round(c1[i] + (c2[i] - c1[i]) * t));
+  }
+
+  function colorFor(value, scale) {
+    const white = [255, 253, 246];
+    const neg = [13, 92, 99];
+    const pos = [208, 140, 96];
+    const t = scale === 0 ? 0 : Math.max(-1, Math.min(1, value / scale));
+    const rgb = t >= 0 ? lerp(white, pos, t) : lerp(white, neg, -t);
+    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  }
+
+  function drawHeatmap(fnDef) {
+    heatLayer.innerHTML = "";
+    let maxAbs = 0;
+    const values = [];
+    for (let i = 0; i < cellCount; i += 1) {
+      const row = [];
+      const x = domain.min + (i + 0.5) / cellCount * (domain.max - domain.min);
+      for (let j = 0; j < cellCount; j += 1) {
+        const y = domain.min + (j + 0.5) / cellCount * (domain.max - domain.min);
+        const v = fnDef.f(x, y);
+        row.push(v);
+        if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+      }
+      values.push(row);
+    }
+
+    for (let i = 0; i < cellCount; i += 1) {
+      for (let j = 0; j < cellCount; j += 1) {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", i * cell);
+        rect.setAttribute("y", heatSize - (j + 1) * cell);
+        rect.setAttribute("width", cell + 0.6);
+        rect.setAttribute("height", cell + 0.6);
+        rect.setAttribute("fill", colorFor(values[i][j], maxAbs));
+        heatLayer.appendChild(rect);
+      }
+    }
+  }
+
+  function pathForCrossSection(fn, sx, sy, min, max) {
+    const points = [];
+    const steps = 120;
+    for (let i = 0; i <= steps; i += 1) {
+      const t = min + (max - min) * (i / steps);
+      points.push(`${sx(t)},${sy(fn(t))}`);
+    }
+    return "M " + points.join(" L ");
+  }
+
+  function drawCrossGrid(container, sxFn, syFn, valMin, valMax) {
+    container.innerHTML = "";
+    for (let gx = -3; gx <= 3; gx += 1) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", sxFn(gx)); line.setAttribute("x2", sxFn(gx));
+      line.setAttribute("y1", syFn(valMin)); line.setAttribute("y2", syFn(valMax));
+      line.setAttribute("stroke", "#08363a"); line.setAttribute("stroke-opacity", "0.1");
+      container.appendChild(line);
+    }
+    const zero = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    zero.setAttribute("x1", sxFn(-3)); zero.setAttribute("x2", sxFn(3));
+    zero.setAttribute("y1", syFn(0)); zero.setAttribute("y2", syFn(0));
+    zero.setAttribute("stroke", "#22201b"); zero.setAttribute("stroke-opacity", "0.4");
+    container.appendChild(zero);
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function update() {
+    const fnDef = functionDefs[functionSelect.value];
+    const a = Number(aSlider.value);
+    const b = Number(bSlider.value);
+    aReadout.textContent = `a = ${a.toFixed(1)}`;
+    bReadout.textContent = `b = ${b.toFixed(1)}`;
+
+    drawHeatmap(fnDef);
+    crossV.setAttribute("x1", hx(a)); crossV.setAttribute("x2", hx(a));
+    crossV.setAttribute("y1", 0); crossV.setAttribute("y2", heatSize);
+    crossH.setAttribute("y1", hy(b)); crossH.setAttribute("y2", hy(b));
+    crossH.setAttribute("x1", 0); crossH.setAttribute("x2", heatSize);
+    heatPoint.setAttribute("cx", hx(a));
+    heatPoint.setAttribute("cy", hy(b));
+
+    const value = fnDef.f(a, b);
+    const dfdx = fnDef.dfdx(a, b);
+    const dfdy = fnDef.dfdy(a, b);
+
+    formulaReadout.textContent = fnDef.label;
+    valueReadout.textContent = `\\(f(a,b)=${value.toFixed(2)}\\)`;
+    dfdxReadout.textContent = `\\(\\partial_x f(a,b)=${dfdx.toFixed(2)}\\)`;
+    dfdyReadout.textContent = `\\(\\partial_y f(a,b)=${dfdy.toFixed(2)}\\)`;
+
+    // y=b 断面: g(x) = f(x,b)
+    const gx = (t) => fnDef.f(t, b);
+    const xs1 = []; const xs2 = []; // unused
+    let vMinX = Infinity, vMaxX = -Infinity;
+    for (let i = 0; i <= 60; i += 1) {
+      const t = -3 + 6 * (i / 60);
+      const v = gx(t);
+      if (v < vMinX) vMinX = v;
+      if (v > vMaxX) vMaxX = v;
+    }
+    const marginX = Math.max(0.4, (vMaxX - vMinX) * 0.18);
+    vMinX -= marginX; vMaxX += marginX;
+
+    const cxW = 400, cxH = 190, cxPad = 24;
+    const cxSx = (t) => cxPad + (t + 3) / 6 * (cxW - 2 * cxPad);
+    const cxSy = (v) => cxH - cxPad - (v - vMinX) / (vMaxX - vMinX) * (cxH - 2 * cxPad);
+
+    drawCrossGrid(cxGrid, cxSx, cxSy, vMinX, vMaxX);
+    cxCurve.setAttribute("d", pathForCrossSection(gx, cxSx, cxSy, -3, 3));
+    cxPoint.setAttribute("cx", cxSx(a)); cxPoint.setAttribute("cy", cxSy(value));
+    const tx1 = a - 1, tx2 = a + 1;
+    const ty1 = value + dfdx * (tx1 - a), ty2 = value + dfdx * (tx2 - a);
+    cxTangent.setAttribute("d", `M ${cxSx(tx1)} ${cxSy(ty1)} L ${cxSx(tx2)} ${cxSy(ty2)}`);
+
+    // x=a 断面: h(y) = f(a,y)
+    const hyFn = (t) => fnDef.f(a, t);
+    let vMinY = Infinity, vMaxY = -Infinity;
+    for (let i = 0; i <= 60; i += 1) {
+      const t = -3 + 6 * (i / 60);
+      const v = hyFn(t);
+      if (v < vMinY) vMinY = v;
+      if (v > vMaxY) vMaxY = v;
+    }
+    const marginY = Math.max(0.4, (vMaxY - vMinY) * 0.18);
+    vMinY -= marginY; vMaxY += marginY;
+
+    const cySx = (t) => cxPad + (t + 3) / 6 * (cxW - 2 * cxPad);
+    const cySy = (v) => cxH - cxPad - (v - vMinY) / (vMaxY - vMinY) * (cxH - 2 * cxPad);
+
+    drawCrossGrid(cyGrid, cySx, cySy, vMinY, vMaxY);
+    cyCurve.setAttribute("d", pathForCrossSection(hyFn, cySx, cySy, -3, 3));
+    cyPoint.setAttribute("cx", cySx(b)); cyPoint.setAttribute("cy", cySy(value));
+    const uy1 = b - 1, uy2 = b + 1;
+    const vy1 = value + dfdy * (uy1 - b), vy2 = value + dfdy * (uy2 - b);
+    cyTangent.setAttribute("d", `M ${cySx(uy1)} ${cySy(vy1)} L ${cySx(uy2)} ${cySy(vy2)}`);
+
+    renderMathText();
+  }
+
+  functionSelect.addEventListener("change", update);
+  aSlider.addEventListener("input", update);
+  bSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

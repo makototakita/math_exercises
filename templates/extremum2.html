@@ -1,0 +1,98 @@
+{% extends "math_layout.html" %}
+
+{% block title %}2変数関数の極値 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>2変数の極値は、停留点とヘッセ行列で分類します。</h1>
+    <p>$f_x = 0,\ f_y = 0$ を満たす点を見つけたあと、2階偏導関数から作る判別式で、極大・極小・鞍点を見分けます。1変数より一段抽象度が上がる単元です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/lagrange">ラグランジュの未定乗数法へ</a>
+        <a class="quick-link" href="/partial">偏微分に戻る</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>解法の流れ</h2>
+        <ol>
+            <li>$f_x(x,y)=0,\ f_y(x,y)=0$ を解いて停留点を求める。</li>
+            <li>$f_{xx}, f_{xy}, f_{yy}$ を計算する。</li>
+            <li>$D = f_{xx}f_{yy} - (f_{xy})^2$ を停留点で評価する。</li>
+            <li>$D &gt; 0$ かつ $f_{xx} &gt; 0$ なら極小、$D &gt; 0$ かつ $f_{xx} &lt; 0$ なら極大。</li>
+            <li>$D &lt; 0$ なら鞍点、$D = 0$ ならこの判定法では不十分。</li>
+        </ol>
+        <h3>注意点</h3>
+        <ul>
+            <li>停留点が複数あることがある。</li>
+            <li>$D &lt; 0$ は「極値を取らない」を意味する。</li>
+            <li>2階偏導関数の代入点を間違えると判定が崩れる。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $f(x,y)=x^2+y^2$ の極値を求める。</p>
+            <p>考え方: $f_x=2x,\ f_y=2y$ なので停留点は $(0,0)$。さらに $D=2\cdot2-0=4&gt;0$ かつ $f_{xx}=2&gt;0$。</p>
+            <p>解答: $(0,0)$ で極小値 0 を取る。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>覚え方</h2>
+        <div class="note-box">
+            <p>$D$ は曲面の曲がり方を見る量です。正なら同じ向きに曲がり、負なら鞍点の可能性が出ます。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$f_x=0,\ f_y=0$ を同時に解かず、片方だけで止まる。</div>
+            <div class="mistake-item">$D$ の式 $f_{xx}f_{yy}-(f_{xy})^2$ を取り違える。</div>
+            <div class="mistake-item">$D&lt;0$ を極大や極小と誤判定する。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の関数の極値を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">$f(x,y) = {{ message[key].question }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>停留点と判定結果を見比べながら確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">$f(x,y) = {{ message[key].question }}$<br><br>{{ message[key].answer }}</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "math_layout.html" %}
+
+{% block title %}行列式と逆行列 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Linear Algebra</span>
+    <h1>行列式は可逆性を判定し、逆行列は元に戻す操作を表します。</h1>
+    <p>このページでは、行列式の意味、逆行列が存在する条件、2×2 の公式、そして掃き出し法の見方を一気に整理しています。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/matrix_op">行列演算へ戻る</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>先に押さえること</h2>
+        <div class="formula-list">
+            <div class="formula-item">$ \det(A) \neq 0 $ なら $A$ は可逆。</div>
+            <div class="formula-item">$ \det(A) = 0 $ なら逆行列は存在しない。</div>
+            <div class="formula-item">$ A^{-1}A = AA^{-1} = I $</div>
+        </div>
+        <h3>2×2 行列の基本公式</h3>
+        <div class="formula-item">
+            $ A = \begin{pmatrix} a & b \\ c & d \end{pmatrix},\quad
+            \det(A)=ad-bc,\quad
+            A^{-1}=\frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix} $
+        </div>
+        <h3>3×3 以上では</h3>
+        <ul>
+            <li>行列式で可逆かどうかを判定する。</li>
+            <li>逆行列は掃き出し法で求めるのが実用的。</li>
+            <li>左を単位行列に変形したとき、右側が逆行列になる。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ の行列式と逆行列を求める。</p>
+            <p>考え方: まず $\det(A)=1\cdot4-2\cdot3=-2 \neq 0$ を確認する。</p>
+            <p>解答: $A^{-1}=\frac{1}{-2}\begin{pmatrix}4&-2\\-3&1\end{pmatrix}$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>解く順番</h2>
+        <div class="note-box">
+            <p>逆行列を求める前に、まず行列式が 0 かどうかを見る。この順番にするだけで無駄な計算が減ります。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">行列式が 0 なのに逆行列を求めようとする。</div>
+            <div class="mistake-item">2×2 逆行列公式の符号を取り違える。</div>
+            <div class="mistake-item">行列式と逆行列の存在条件を切り分けて考えない。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の問に答えなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                次の行列の行列式を求めよ。逆行列が存在すれば、それも求めよ。<br><br>
+                \[ A = {{ message[key].matrix_a }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>行列式の値と、逆行列の有無をセットで確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                \[ \det(A) = {{ message[key].determinant }} \]
+                {% if message[key].inverse %}
+                \[ A^{-1} = {{ message[key].inverse }} \]
+                {% else %}
+                逆行列は存在しません。
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

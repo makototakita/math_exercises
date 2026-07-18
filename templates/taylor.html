@@ -1,0 +1,105 @@
+{% extends "math_layout.html" %}
+
+{% block title %}テイラー展開 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>テイラー展開は、関数を近くで多項式に置き換える技術です。</h1>
+    <p>公式の形だけでなく、「どの点の周りで展開しているか」「何次まで必要か」「高次の項をどう省略するか」を意識して学べる構成にしています。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/series">無限級数の収束判定へ</a>
+        <a class="quick-link" href="/extremum">極値問題へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>定義と見方</h2>
+        <p>関数 $f(x)$ の $x = a$ の周りでのテイラー展開は、$a$ 近くでの振る舞いを多項式で近似するものです。</p>
+        <div class="formula-list">
+            <div class="formula-item">$ f(x) = f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots $</div>
+            <div class="formula-item">$a = 0$ のときはマクローリン展開と呼ぶ。</div>
+            <div class="formula-item">何次まで取るかで近似の精度が変わる。</div>
+        </div>
+        <h3>よく使う展開</h3>
+        <ul>
+            <li>$e^x = 1 + x + \frac{x^2}{2!} + \cdots$</li>
+            <li>$\sin x = x - \frac{x^3}{3!} + \cdots$</li>
+            <li>$\cos x = 1 - \frac{x^2}{2!} + \cdots$</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\sin x$ を $x=0$ の周りで 3 次まで展開する。</p>
+            <p>考え方: $\sin x$ は奇数次だけが現れるマクローリン展開を使う。</p>
+            <p>解答: $\sin x = x - \frac{x^3}{3!} + O(x^5)$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>Order 記法</h2>
+        <div class="note-box">
+            <p>$O((x-a)^n)$ は、$(x-a)^n$ 以上の高次項をまとめて表す記号です。必要な次数までを抜き出すために使います。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">展開中心 $a$ を 0 だと決め打ちする。</div>
+            <div class="mistake-item">指定された次数より高い項を残しすぎる。</div>
+            <div class="mistake-item">$O((x-a)^n)$ の意味を取り違える。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の式を点 $a$ の周りでテイラー展開しなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                ${{ message[key].question }}$<br><br>
+                展開中心: $a={{ message[key].center }}$<br>
+                指定次数: {{ message[key].degree }} 次まで
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>中心と次数を見ながら、どこまで項を残すべきか確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                ${{ message[key].question }}$<br>
+                $a={{ message[key].center }}$, {{ message[key].degree }} 次まで<br><br>
+                ${{ message[key].answer }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

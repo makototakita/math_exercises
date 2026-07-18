@@ -1,0 +1,96 @@
+{% extends "math_layout.html" %}
+
+{% block title %}1変数関数の極値 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>極値問題は、導関数の情報から関数の形を読む練習です。</h1>
+    <p>1変数関数では、停留点を見つけてから2階微分や増減で判定します。答えだけでなく、なぜ極大・極小と言えるのかまで説明できることを目標にします。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/extremum2">2変数の極値へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>解法の流れ</h2>
+        <ol>
+            <li>まず $f'(x)$ を求め、$f'(x)=0$ または定義されない点を調べる。</li>
+            <li>候補となる点で $f''(x)$ の符号を見る。</li>
+            <li>$f''(x) &gt; 0$ なら極小、$f''(x) &lt; 0$ なら極大。</li>
+            <li>$f''(x) = 0$ のときは増減表や高次導関数で再確認する。</li>
+        </ol>
+        <h3>注意点</h3>
+        <ul>
+            <li>停留点があっても極値とは限らない。</li>
+            <li>定義域に端点がある問題では端点も候補になる。</li>
+            <li>導関数が常に正または負なら極値を持たないことがある。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $f(x)=x^3-3x$ の極値を求める。</p>
+            <p>考え方: $f'(x)=3x^2-3=0$ から $x=\pm1$。さらに $f''(x)=6x$ を調べる。</p>
+            <p>解答: $x=-1$ で極大、$x=1$ で極小。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>判定の見方</h2>
+        <div class="note-box">
+            <p>極値判定は「導関数が 0 になる点を探す」だけでは不十分です。その前後で増減がどう変わるかが本質です。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$f'(x)=0$ の点を見つけただけで極値だと判断する。</div>
+            <div class="mistake-item">$f''(x)=0$ のときに即座に極値なしと決める。</div>
+            <div class="mistake-item">極大・極小と関数値の大小を混同する。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の関数の極値を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">$f(x) = {{ message[key].question }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>極値が存在しない場合も含めて、判定結果を確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key == 2 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key == 2 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">$f(x) = {{ message[key].question }}$<br><br>{{ message[key].answer }}</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

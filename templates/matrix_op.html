@@ -1,0 +1,101 @@
+{% extends "math_layout.html" %}
+
+{% block title %}行列の演算 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Linear Algebra</span>
+    <h1>行列の演算は、計算力より先に条件確認が重要です。</h1>
+    <p>足し算・引き算・掛け算は似て見えて成立条件が異なります。このページでは、まず次元条件を整理し、そのうえでランダム問題で計算できるかどうかを判断します。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/matrix_rank">ランクへ進む</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>基本ルール</h2>
+        <ul>
+            <li>和と差は、同じサイズの行列同士でしかできない。</li>
+            <li>$A(m \times n)$ と $B(n \times p)$ の積 $AB$ は定義でき、結果は $m \times p$ 行列になる。</li>
+            <li>一般に $AB \neq BA$ なので、順序は入れ替えられない。</li>
+        </ul>
+        <h3>掛け算の見方</h3>
+        <div class="formula-list">
+            <div class="formula-item">$ (AB)_{ij} = \sum_k a_{ik} b_{kj} $</div>
+            <div class="formula-item">左の行と右の列を対応させて計算する。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $A=\begin{pmatrix}1&2\\3&4\end{pmatrix},\ B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ の積 $AB$ を求める。</p>
+            <p>考え方: $2\times2$ と $2\times2$ なので積は定義できる。</p>
+            <p>解答: $AB=\begin{pmatrix}2&1\\4&3\end{pmatrix}$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>確認ポイント</h2>
+        <div class="note-box">
+            <p>行列演算で崩れやすいのは、計算ミスより「そもそも定義できない操作をしてしまう」ことです。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">和や差でサイズの違う行列を計算してしまう。</div>
+            <div class="mistake-item">$AB$ と $BA$ を同じだと思う。</div>
+            <div class="mistake-item">積の結果のサイズを取り違える。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の問題を解きなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                次の行列の {{ message[key].operation }} を求めよ。<br><br>
+                \[ A = {{ message[key].matrix_a }} \]
+                \[ B = {{ message[key].matrix_b }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>計算できない場合は、その理由を次元条件で説明できるようにしてください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                {{ message[key].operation }} の結果<br><br>
+                \[ {{ message[key].answer }} \]
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

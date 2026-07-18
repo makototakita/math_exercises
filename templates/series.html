@@ -1,0 +1,98 @@
+{% extends "math_layout.html" %}
+
+{% block title %}無限級数の収束判定 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>足し続けて有限に収まるか、それとも発散するか。</h1>
+    <p>無限級数 $\sum_{n=1}^{\infty} a_n$ が収束するかどうかは、テイラー展開の理論的な前提にもなります。代表的な判定法を型で覚え、どの判定法を選ぶかを素早く判断できるようにします。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/series_visual">視覚で学ぶ無限級数へ</a>
+        <a class="quick-link" href="/taylor">テイラー展開へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>代表的な判定法</h2>
+        <div class="formula-list">
+            <div class="formula-item">p級数: $\displaystyle \sum \frac{1}{n^p}$ は $p>1$ で収束、$p \le 1$ で発散。</div>
+            <div class="formula-item">等比級数: $\displaystyle \sum r^n$ は $|r|<1$ で収束、$|r|\ge 1$ で発散。</div>
+            <div class="formula-item">比判定法: $\displaystyle \lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right| = L$ のとき、$L<1$ なら収束、$L>1$ なら発散。</div>
+            <div class="formula-item">交代級数判定法: 項の絶対値が単調減少して $0$ に近づくなら、交代級数は収束する。</div>
+        </div>
+        <h3>絶対収束と条件収束</h3>
+        <p>$\sum |a_n|$ が収束するとき「絶対収束」といいます。$\sum a_n$ 自体は収束するが $\sum |a_n|$ は発散するとき「条件収束」といいます。絶対収束する級数は、順序を並べ替えても和が変わらないという強い性質を持ちます。</p>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\displaystyle \sum_{n=1}^{\infty} \frac{(-1)^n}{n}$ は収束するか。</p>
+            <p>考え方: 絶対値を取ると $\sum 1/n$ で、これは調和級数（$p=1$）なので発散する。一方、項は単調減少で $0$ に近づくので交代級数判定法により、もとの級数自体は収束する。</p>
+            <p>解答: 条件収束</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>判定法の選び方</h2>
+        <div class="note-box">
+            <p>まず一般項の形を見て、$1/n^p$ の形なら p級数、$r^n$ の形なら等比級数、階乗や指数が絡むなら比判定法、符号が交代するなら交代級数判定法を疑うと、当てはめる判定法をすぐ絞り込めます。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">一般項が $0$ に近づくことだけを確認し、それだけで収束すると判断する（必要条件であって十分条件ではない）。</div>
+            <div class="mistake-item">$p=1$ の調和級数を、感覚的に収束すると勘違いする。</div>
+            <div class="mistake-item">交代級数が収束することと、絶対収束することを混同する。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>次の級数 $\displaystyle \sum_{n=1}^{\infty} a_n$ について、収束・発散（交代級数は絶対収束・条件収束・発散）を判定しなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $\displaystyle \sum_{n=1}^{\infty} {{ message[key].question }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>どの判定法を使ったかもあわせて確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $\displaystyle \sum_{n=1}^{\infty} {{ message[key].question }}$ は<strong>{{ message[key].answer }}</strong><br>
+                <span style="color: var(--muted); font-size: 0.9rem;">{{ message[key].hint }}</span>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "math_layout.html" %}
+
+{% block title %}ラグランジュの未定乗数法 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>制約の下での最大・最小を、勾配の平行条件から求める。</h1>
+    <p>「$g(x,y)=c$ という制約のもとで $f(x,y)$ を最大・最小にしたい」という問題は、機械学習の制約付き最適化にも直結します。ラグランジュの未定乗数法は、この種の問題を連立方程式に帰着させる手法です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/lagrange_visual">視覚で学ぶラグランジュへ</a>
+        <a class="quick-link" href="/gradient">勾配・方向微分へ</a>
+        <a class="quick-link" href="/extremum2">2変数極値へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>手順</h2>
+        <p>制約 $g(x,y)=c$ のもとで $f(x,y)$ の極値を求めるには、ラグランジュ関数 $L(x,y,\lambda) = f(x,y) - \lambda\left(g(x,y)-c\right)$ を作り、次の連立方程式を解きます。</p>
+        <div class="formula-list">
+            <div class="formula-item">$ \nabla f = \lambda \nabla g $、つまり $f_x=\lambda g_x,\ f_y = \lambda g_y$</div>
+            <div class="formula-item">制約条件: $ g(x,y) = c $</div>
+            <div class="formula-item">これらを連立して $(x,y,\lambda)$ を求め、得られた点で $f$ の値を比較する。</div>
+        </div>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: 制約 $x+y=4$ のもとで $f(x,y)=xy$ を最大化する。</p>
+            <p>考え方: $f_x=y,\ f_y=x,\ g_x=g_y=1$ なので $y=\lambda,\ x=\lambda$。よって $x=y$。制約に代入すると $x=y=2$。</p>
+            <p>解答: $(x,y)=(2,2)$ で $f=4$ が最大値。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>直感的な意味</h2>
+        <div class="note-box">
+            <p>$\nabla f = \lambda \nabla g$ は、「等高線 $f=$一定 と制約曲線 $g=c$ が接している」ことを表します。接していない交点では、制約曲線に沿ってまだ $f$ の値を増減できる余地が残っているため、極値ではありません。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">$\lambda$ を求めずに $f_x=g_x,\ f_y=g_y$ と置いてしまう（$\lambda$ は共通の比例定数）。</div>
+            <div class="mistake-item">複数の解が出たときに、制約を満たすかどうかを確認しない。</div>
+            <div class="mistake-item">得られた点が最大か最小かを、$f$ の値を実際に比較せず決めつける。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>与えられた制約のもとで、$f(x,y)$ の停留点とそこでの値を求めなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key <= 3 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key <= 3 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">
+                $f(x,y)={{ message[key].question }}$<br><br>
+                制約: ${{ message[key].constraint }}$
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>連立方程式をどう解いたか、自分の途中式と比較してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key == 1 %}difficulty-basic{% elif key <= 3 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key == 1 %}基本{% elif key <= 3 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">
+                $f(x,y)={{ message[key].question }}$、制約 ${{ message[key].constraint }}$<br><br>
+                <strong>1. 条件式を立てる</strong>（$\nabla f = \lambda \nabla g$ と制約）<br>
+                $f_x={{ message[key].fx }},\ f_y={{ message[key].fy }},\ g_x={{ message[key].gx }},\ g_y={{ message[key].gy }}$ より、<br>
+                $ {{ message[key].system }} $
+                <br><br>
+                <strong>2. 連立方程式を解く</strong><br>
+                {% if message[key].results %}
+                <ul style="margin: 6px 0 0; padding-left: 20px;">
+                    {% for r in message[key].results %}
+                    <li>$(x,y)={{ r.point }},\ \lambda={{ r.lam }}\ \Rightarrow\ f={{ r.value }}$</li>
+                    {% endfor %}
+                </ul>
+                <br>
+                <strong>3. 結論</strong>
+                <div class="note-box" style="margin-top: 8px;">{{ message[key].note }}</div>
+                {% else %}
+                <p>{{ message[key].note }}</p>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

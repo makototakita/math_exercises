@@ -1,0 +1,248 @@
+{% extends "math_layout.html" %}
+
+{% block title %}数学コンテンツ | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Mathematics Studio</span>
+    <h1>AI時代にこそ、数学を自分の言葉で理解する。</h1>
+    <p>微積分と線形代数を中心に、要点の整理、典型手順、ランダム演習を一体化しました。入口から単元の違いが分かり、各ページでは「何を覚えるか」「どう解くか」がすぐ掴めます。</p>
+    <div class="hero-actions">
+        <a class="button" href="/differential">微分から始める</a>
+        <a class="button secondary" href="/matrix_op">線形代数を見る</a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>微積分</h2>
+            <p>計算規則、展開、極値までをつなげて練習できます。</p>
+        </div>
+    </div>
+    <p style="color: var(--muted); margin-top: -6px;">上から順に進めると、1変数の微積分 → 級数・近似 → 多変数の微積分という自然な流れになります。番号はおすすめの学習順です。</p>
+    <div class="card-grid">
+        <a class="topic-card" href="/limits">
+            <div class="eyebrow">Step 01 · Calculus</div>
+            <h3>極限</h3>
+            <p>不定形の処理と $\varepsilon$-$\delta$ 論法の考え方を整理し、微分・積分の土台を作ります。</p>
+            <div class="pill-row"><span class="pill">不定形</span><span class="pill">ε-δ論法</span></div>
+        </a>
+        <a class="topic-card" href="/limits_visual">
+            <div class="eyebrow">Step 02 · Calculus Lab</div>
+            <h3>視覚で学ぶ極限</h3>
+            <p>許容誤差 $\varepsilon$ を動かし、対応する $\delta$ や $N$ が決まる様子を帯の重なりで見られます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">ε-δ / ε-N</span></div>
+        </a>
+        <a class="topic-card" href="/lhopital">
+            <div class="eyebrow">Step 03 · Calculus</div>
+            <h3>ロピタルの定理</h3>
+            <p>$0/0$、$\infty/\infty$ の不定形を、分子分母の微分で処理する方法を整理します。</p>
+            <div class="pill-row"><span class="pill">不定形</span><span class="pill">繰り返し適用</span></div>
+        </a>
+        <a class="topic-card" href="/differential">
+            <div class="eyebrow">Step 04 · Calculus</div>
+            <h3>微分</h3>
+            <p>基本公式から積・商・合成関数まで。計算の土台を固める入口です。</p>
+            <div class="pill-row"><span class="pill">公式整理</span><span class="pill">典型計算</span></div>
+        </a>
+        <a class="topic-card" href="/extremum">
+            <div class="eyebrow">Step 05 · Calculus</div>
+            <h3>1変数の極値</h3>
+            <p>導関数の符号と2階微分を使って、極大・極小・判定不能を見分けます。</p>
+            <div class="pill-row"><span class="pill">増減</span><span class="pill">2階微分</span></div>
+        </a>
+        <a class="topic-card" href="/visual_calculus">
+            <div class="eyebrow">Step 06 · Calculus Lab</div>
+            <h3>視覚で学ぶ微積分</h3>
+            <p>グラフ、接線、面積を動かしながら、微分と積分の意味を直感的に確認できます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">インタラクティブ</span></div>
+        </a>
+        <a class="topic-card" href="/integrate">
+            <div class="eyebrow">Step 07 · Calculus</div>
+            <h3>積分</h3>
+            <p>基本積分、置換積分、部分積分の見分け方を短く整理して演習できます。</p>
+            <div class="pill-row"><span class="pill">原始関数</span><span class="pill">置換・部分積分</span></div>
+        </a>
+        <a class="topic-card" href="/improper_integral">
+            <div class="eyebrow">Step 08 · Calculus</div>
+            <h3>広義積分</h3>
+            <p>無限区間や端点での発散を含む積分が、収束するかどうかを極限で判定します。</p>
+            <div class="pill-row"><span class="pill">無限区間</span><span class="pill">収束判定</span></div>
+        </a>
+        <a class="topic-card" href="/improper_integral_visual">
+            <div class="eyebrow">Step 09 · Calculus Lab</div>
+            <h3>視覚で学ぶ広義積分</h3>
+            <p>上限や特異点への近さを動かし、面積が収束するか発散するかをアニメーション的に確認できます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">面積の収束</span></div>
+        </a>
+        <a class="topic-card" href="/series">
+            <div class="eyebrow">Step 10 · Calculus</div>
+            <h3>無限級数の収束判定</h3>
+            <p>p級数・等比級数・比判定法・交代級数判定法を型で覚え、収束と発散を見分けます。</p>
+            <div class="pill-row"><span class="pill">収束判定</span><span class="pill">絶対/条件収束</span></div>
+        </a>
+        <a class="topic-card" href="/series_visual">
+            <div class="eyebrow">Step 11 · Calculus Lab</div>
+            <h3>視覚で学ぶ無限級数</h3>
+            <p>項数Nを増やしながら部分和の動きを見て、収束・発散・振動する交代級数の違いを確認できます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">部分和</span></div>
+        </a>
+        <a class="topic-card" href="/taylor">
+            <div class="eyebrow">Step 12 · Calculus</div>
+            <h3>テイラー展開</h3>
+            <p>近似の意味と展開の型を押さえながら、中心の違いにも慣れていけます。</p>
+            <div class="pill-row"><span class="pill">近似</span><span class="pill">高次項</span></div>
+        </a>
+        <a class="topic-card" href="/partial">
+            <div class="eyebrow">Step 13 · Calculus</div>
+            <h3>偏微分</h3>
+            <p>2変数関数での偏導関数の見方を確認し、変数の固定を意識して練習します。</p>
+            <div class="pill-row"><span class="pill">2変数</span><span class="pill">偏導関数</span></div>
+        </a>
+        <a class="topic-card" href="/partial_visual">
+            <div class="eyebrow">Step 14 · Calculus Lab</div>
+            <h3>視覚で学ぶ偏微分</h3>
+            <p>ヒートマップと2方向の断面図を見比べ、偏導関数が断面の傾きであることを確認できます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">断面図</span></div>
+        </a>
+        <a class="topic-card" href="/chain_rule">
+            <div class="eyebrow">Step 15 · Calculus</div>
+            <h3>連鎖律（多変数）</h3>
+            <p>経由する変数が増えても、経路ごとの変化率を足し合わせるという発想は変わりません。</p>
+            <div class="pill-row"><span class="pill">dz/dt</span><span class="pill">経路の和</span></div>
+        </a>
+        <a class="topic-card" href="/implicit">
+            <div class="eyebrow">Step 16 · Calculus</div>
+            <h3>陰関数微分</h3>
+            <p>多変数の連鎖律 $dF/dx=F_x+F_y\,dy/dx$ を使って、$F(x,y)=0$ の形から $dy/dx$ を求めます。</p>
+            <div class="pill-row"><span class="pill">F_x / F_y</span><span class="pill">接線の傾き</span></div>
+        </a>
+        <a class="topic-card" href="/gradient">
+            <div class="eyebrow">Step 17 · Calculus</div>
+            <h3>勾配と方向微分</h3>
+            <p>偏微分をベクトルにまとめ、任意方向への変化率を内積で求めます。勾配降下法の土台です。</p>
+            <div class="pill-row"><span class="pill">∇f</span><span class="pill">方向微分</span></div>
+        </a>
+        <a class="topic-card" href="/gradient_visual">
+            <div class="eyebrow">Step 18 · Calculus Lab</div>
+            <h3>視覚で学ぶ勾配・方向微分</h3>
+            <p>勾配ベクトルと方向ベクトルの矢印を見比べ、方向微分が角度でどう変わるかをグラフで確認できます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">矢印</span></div>
+        </a>
+        <a class="topic-card" href="/extremum2">
+            <div class="eyebrow">Step 19 · Calculus</div>
+            <h3>2変数の極値</h3>
+            <p>停留点、ヘッセ行列、判別式までを一つの流れで確認できます。</p>
+            <div class="pill-row"><span class="pill">停留点</span><span class="pill">ヘッセ行列</span></div>
+        </a>
+        <a class="topic-card" href="/lagrange">
+            <div class="eyebrow">Step 20 · Calculus</div>
+            <h3>ラグランジュの未定乗数法</h3>
+            <p>制約条件のもとでの最大・最小を、勾配が平行になる条件から求めます。</p>
+            <div class="pill-row"><span class="pill">制約付き最適化</span><span class="pill">∇f=λ∇g</span></div>
+        </a>
+        <a class="topic-card" href="/lagrange_visual">
+            <div class="eyebrow">Step 21 · Calculus Lab</div>
+            <h3>視覚で学ぶラグランジュの未定乗数法</h3>
+            <p>制約曲線とヒートマップを重ね、勾配同士が平行になる停留点を見つけられます。</p>
+            <div class="pill-row"><span class="pill">可視化</span><span class="pill">接点</span></div>
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>線形代数</h2>
+            <p>計算ルールと意味が混ざりやすい単元を、操作の順番ベースで整理しました。</p>
+        </div>
+    </div>
+    <div class="card-grid">
+        <a class="topic-card" href="/matrix_op">
+            <div class="eyebrow">Linear Algebra</div>
+            <h3>行列の演算</h3>
+            <p>和・差・積の条件を整理し、計算できるかどうかの判断から鍛えます。</p>
+            <div class="pill-row"><span class="pill">次元確認</span><span class="pill">積の定義</span></div>
+        </a>
+        <a class="topic-card" href="/matrix_rank">
+            <div class="eyebrow">Linear Algebra</div>
+            <h3>行列のランク</h3>
+            <p>階段行列への変形と、ランクが表す情報を合わせて確認できます。</p>
+            <div class="pill-row"><span class="pill">行基本変形</span><span class="pill">独立性</span></div>
+        </a>
+        <a class="topic-card" href="/matrix_inverse">
+            <div class="eyebrow">Linear Algebra</div>
+            <h3>行列式と逆行列</h3>
+            <p>可逆性の判定、公式、掃き出し法の見方をまとめて練習できます。</p>
+            <div class="pill-row"><span class="pill">det</span><span class="pill">可逆判定</span></div>
+        </a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>学び方の目安</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Step 1</div>
+                <h3>要点を先に確認</h3>
+                <p>各ページの冒頭に、公式や判定手順を短くまとめています。問題に入る前にここだけ見れば、何を使う単元かが分かります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Step 2</div>
+                <h3>ランダム問題で反復</h3>
+                <p>ページを開き直すたびに問題が変わるので、同じ型を何度も回しながら計算速度を上げられます。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Step 3</div>
+                <h3>解答で型を確認</h3>
+                <p>答えだけでなく、何を根拠にそう判定したのか意識すると、単なる暗記から抜けられます。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>なぜ今、数学を学ぶのか</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">AI / LLM</div>
+                <h3>AI の中身を理解する土台になる</h3>
+                <p>生成 AI は魔法ではなく、確率、最適化、行列計算、近似の上で動いています。微分は学習の更新則や最適化に、線形代数は埋め込みや変換に、テイラー展開は近似の感覚に直結します。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Engineering</div>
+                <h3>技術の説明を読めるようになる</h3>
+                <p>機械学習、画像処理、制御、CG、暗号、信号処理では、数式が設計図として使われます。数学が分かると、技術記事や論文の「何をしているのか」を追えるようになります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Decision Making</div>
+                <h3>数字を自分で判断できるようになる</h3>
+                <p>近似、変化率、最大最小、独立性の感覚は、データの読み違いを防ぎます。数学は受験科目というより、複雑な情報を雑に信じないための基礎教養です。</p>
+            </div>
+        </div>
+        <div class="example-card">
+            <p>LLM は初等計算の多くを代行できます。それでも数学を学ぶ意味は消えません。</p>
+            <p>理由は、出力の正誤を判定する責任は人間側に残るからです。式変形がもっともらしく見えても、前提条件、定義域、近似の妥当性、答えの意味づけは、理解がないと判断できません。</p>
+            <p>また、良い質問を作るにも数学が必要です。何を固定し、何を最適化し、どの量を比較したいのかを言語化できなければ、LLM も本質的には使いこなせません。</p>
+        </div>
+        <div class="mistake-list">
+            <div class="mistake-item">LLM が解けることと、自分が理解しなくてよいことは同じではありません。</div>
+            <div class="mistake-item">基礎数学は「計算を手で全部やるため」だけでなく、「出力を評価し、モデル化し、説明するため」に必要です。</div>
+            <div class="mistake-item">初等的な内容ほど、AI を使う側の共通言語になります。そこが弱いと、上位概念に進めません。</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>その他のコンテンツ</h2>
+        <p>数学以外の実験的な題材として、視覚復号型秘密分散を使った神経衰弱も公開しています。</p>
+        <div class="quick-links">
+            <a class="quick-link" href="/vsss">視覚復号型秘密分散を見る</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

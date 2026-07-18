@@ -1,0 +1,294 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶラグランジュの未定乗数法 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>制約曲線と等高線が「接する」瞬間を見る。</h1>
+    <p>制約 $g(x,y)=c$ の曲線を、$f(x,y)$ のヒートマップに重ねて表示します。停留点では、$f$ の勾配と $g$ の勾配が同じ（または反対の）向きを向き、制約曲線が $f$ の等高線に接していることが見えます。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/lagrange">ラグランジュの未定乗数法の問題へ</a>
+        <a class="quick-link" href="/gradient_visual">視覚で学ぶ勾配へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「問題」で $f$ と制約 $g$ の組み合わせを選ぶ。</li>
+            <li>スライダー「制約の値 $c$」を動かす。太い曲線（制約 $g(x,y)=c$）がそれに応じて動く。</li>
+            <li>曲線上のマーカーが停留点。そこでの $\nabla f$（濃い矢印）と $\nabla g$（薄い矢印）が平行（または正反対）になっていることを確認する。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 条件式 $\nabla f = \lambda \nabla g$ は、幾何学的には「$f$ の等高線と制約曲線が接している」という意味ですが、式だけを見ても実感しにくいものです。$f$ のヒートマップ（色の変化＝等高線）と制約曲線を重ねて表示することで、「接している＝勾配が平行」という幾何学的な意味を直接見せることを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>制約曲線上を動きながら $f$ の値を追うと、停留点の前後で増加から減少（またはその逆）に転じているのが分かります。それが極値の意味です。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>$\nabla f \parallel \nabla g$ という条件は、「制約曲線に沿って動いても、もう $f$ を増やす（減らす）余地がない」ことを表しています。</p>
+        </div>
+        <ul>
+            <li>円のように閉じた制約では、最大点と最小点の両方が必ず存在する。</li>
+            <li>直線のように開いた制約では、一方向にしか極値が存在しないことがある。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>問題の組と制約の値 $c$ を変えながら、停留点の動きを見てください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="family-select"><strong>問題</strong></label><br>
+                <select id="family-select">
+                    <option value="xy_line">\(f=xy,\ \ g:x+y=c\)</option>
+                    <option value="x2y2_line">\(f=x^2+y^2,\ \ g:x+y=c\)</option>
+                    <option value="xplus2y_circle">\(f=x+2y,\ \ g:x^2+y^2=c\)</option>
+                </select>
+                <br><br>
+                <label for="c-slider"><strong>制約の値 \(c\)</strong></label><br>
+                <input id="c-slider" type="range" min="0.5" max="6" step="0.1" value="3">
+                <div id="c-readout">c = 3.0</div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(f=xy\)</p>
+                <p id="constraint-readout">\(x+y=3\)</p>
+                <p id="points-readout">停留点: -</p>
+            </div>
+        </div>
+
+        <div class="example-card" style="margin-top: 18px;">
+            <svg id="lagrange-plot" viewBox="0 0 460 460" width="100%" role="img" aria-label="ラグランジュの未定乗数法の可視化">
+                <g id="heat-layer"></g>
+                <path id="constraint-path" fill="none" stroke="#22201b" stroke-width="3"></path>
+                <g id="points-layer"></g>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Tangency</div>
+                <h3>接する点が停留点</h3>
+                <p>制約曲線（黒）が、$f$ の色の変化がその方向に対して一定になっている場所、つまり等高線と接する点で、勾配同士が平行になります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Bounded vs Unbounded</div>
+                <h3>制約が閉じているかどうかが重要</h3>
+                <p>円の制約では2つの停留点（最大・最小）が両方見つかりますが、直線の制約では一方向にしか極値が存在しない組み合わせもあります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Direction</div>
+                <h3>矢印の向きに注目</h3>
+                <p>2つの矢印が同じ向き（または正反対）を向いているとき、$\lambda$ の符号がそれに対応します。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const heatLayer = document.getElementById("heat-layer");
+  const constraintPath = document.getElementById("constraint-path");
+  const pointsLayer = document.getElementById("points-layer");
+
+  const familySelect = document.getElementById("family-select");
+  const cSlider = document.getElementById("c-slider");
+  const cReadout = document.getElementById("c-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const constraintReadout = document.getElementById("constraint-readout");
+  const pointsReadout = document.getElementById("points-readout");
+
+  const domain = { min: -4, max: 4 };
+  const size = 460;
+  const cellCount = 40;
+  const cell = size / cellCount;
+
+  function hx(x) { return (x - domain.min) / (domain.max - domain.min) * size; }
+  function hy(y) { return size - (y - domain.min) / (domain.max - domain.min) * size; }
+
+  function lerp(c1, c2, t) { return [0, 1, 2].map((i) => Math.round(c1[i] + (c2[i] - c1[i]) * t)); }
+
+  function colorFor(value, scale) {
+    const white = [255, 253, 246];
+    const neg = [13, 92, 99];
+    const pos = [208, 140, 96];
+    const t = scale === 0 ? 0 : Math.max(-1, Math.min(1, value / scale));
+    const rgb = t >= 0 ? lerp(white, pos, t) : lerp(white, neg, -t);
+    return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  }
+
+  const families = {
+    xy_line: {
+      fLabel: "\\(f=xy\\)",
+      gLabelFn: (c) => `\\(x+y=${c.toFixed(1)}\\)`,
+      f: (x, y) => x * y,
+      gradF: (x, y) => [y, x],
+      gradG: () => [1, 1],
+      constraintPoints: (c) => [{ x: domain.min, y: c - domain.min }, { x: domain.max, y: c - domain.max }],
+      critical: (c) => [{ x: c/2, y: c/2, note: "最大（この直線上では上に凸）" }]
+    },
+    x2y2_line: {
+      fLabel: "\\(f=x^2+y^2\\)",
+      gLabelFn: (c) => `\\(x+y=${c.toFixed(1)}\\)`,
+      f: (x, y) => x*x + y*y,
+      gradF: (x, y) => [2*x, 2*y],
+      gradG: () => [1, 1],
+      constraintPoints: (c) => [{ x: domain.min, y: c - domain.min }, { x: domain.max, y: c - domain.max }],
+      critical: (c) => [{ x: c/2, y: c/2, note: "最小（この直線上では下に凸）" }]
+    },
+    xplus2y_circle: {
+      fLabel: "\\(f=x+2y\\)",
+      gLabelFn: (c) => `\\(x^2+y^2=${c.toFixed(1)}\\)`,
+      f: (x, y) => x + 2*y,
+      gradF: () => [1, 2],
+      gradG: (x, y) => [2*x, 2*y],
+      constraintPoints: (c) => {
+        const r = Math.sqrt(Math.max(c, 0.01));
+        const pts = [];
+        for (let i = 0; i <= 64; i += 1) {
+          const t = (i / 64) * 2 * Math.PI;
+          pts.push({ x: r * Math.cos(t), y: r * Math.sin(t) });
+        }
+        return pts;
+      },
+      critical: (c) => {
+        const r = Math.sqrt(Math.max(c, 0.01) / 5);
+        return [
+          { x: r, y: 2*r, note: "最大" },
+          { x: -r, y: -2*r, note: "最小" }
+        ];
+      }
+    }
+  };
+
+  function drawHeatmap(fn) {
+    heatLayer.innerHTML = "";
+    let maxAbs = 0;
+    const values = [];
+    for (let i = 0; i < cellCount; i += 1) {
+      const row = [];
+      const x = domain.min + (i + 0.5) / cellCount * (domain.max - domain.min);
+      for (let j = 0; j < cellCount; j += 1) {
+        const y = domain.min + (j + 0.5) / cellCount * (domain.max - domain.min);
+        const v = fn(x, y);
+        row.push(v);
+        if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+      }
+      values.push(row);
+    }
+    for (let i = 0; i < cellCount; i += 1) {
+      for (let j = 0; j < cellCount; j += 1) {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", i * cell);
+        rect.setAttribute("y", size - (j + 1) * cell);
+        rect.setAttribute("width", cell + 0.6);
+        rect.setAttribute("height", cell + 0.6);
+        rect.setAttribute("fill", colorFor(values[i][j], maxAbs));
+        heatLayer.appendChild(rect);
+      }
+    }
+  }
+
+  function setArrow(container, x0, y0, x1, y1, color, size2) {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x0); line.setAttribute("y1", y0);
+    line.setAttribute("x2", x1); line.setAttribute("y2", y1);
+    line.setAttribute("stroke", color); line.setAttribute("stroke-width", "3");
+    container.appendChild(line);
+
+    const angle = Math.atan2(y1 - y0, x1 - x0);
+    const p1x = x1 - size2 * Math.cos(angle - Math.PI / 7);
+    const p1y = y1 - size2 * Math.sin(angle - Math.PI / 7);
+    const p2x = x1 - size2 * Math.cos(angle + Math.PI / 7);
+    const p2y = y1 - size2 * Math.sin(angle + Math.PI / 7);
+    const head = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+    head.setAttribute("points", `${x1},${y1} ${p1x},${p1y} ${p2x},${p2y}`);
+    head.setAttribute("fill", color);
+    container.appendChild(head);
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function update() {
+    const fam = families[familySelect.value];
+    const c = Number(cSlider.value);
+    cReadout.textContent = `c = ${c.toFixed(1)}`;
+
+    drawHeatmap(fam.f);
+
+    const cpts = fam.constraintPoints(c);
+    const d = "M " + cpts.map((p) => `${hx(p.x)},${hy(p.y)}`).join(" L ");
+    constraintPath.setAttribute("d", d);
+
+    pointsLayer.innerHTML = "";
+    const crit = fam.critical(c);
+    const lines = [];
+    crit.forEach((pt) => {
+      if (pt.x < domain.min || pt.x > domain.max || pt.y < domain.min || pt.y > domain.max) return;
+      const cx = hx(pt.x), cy = hy(pt.y);
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", cx); circle.setAttribute("cy", cy);
+      circle.setAttribute("r", 7); circle.setAttribute("fill", "#08363a");
+      circle.setAttribute("stroke", "#fff7de"); circle.setAttribute("stroke-width", "1.5");
+      pointsLayer.appendChild(circle);
+
+      const gf = fam.gradF(pt.x, pt.y);
+      const gg = fam.gradG(pt.x, pt.y);
+      const normF = Math.hypot(gf[0], gf[1]) || 1;
+      const normG = Math.hypot(gg[0], gg[1]) || 1;
+      const len = 45;
+      setArrow(pointsLayer, cx, cy, cx + (gf[0]/normF)*len, cy - (gf[1]/normF)*len, "#08363a", 9);
+      setArrow(pointsLayer, cx, cy, cx + (gg[0]/normG)*len*0.75, cy - (gg[1]/normG)*len*0.75, "#d08c60", 9);
+
+      const fval = fam.f(pt.x, pt.y);
+      lines.push(`(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}):\\ f=${fval.toFixed(2)}\\ (${pt.note})`);
+    });
+
+    formulaReadout.textContent = fam.fLabel;
+    constraintReadout.textContent = fam.gLabelFn(c);
+    pointsReadout.textContent = lines.length
+      ? "停留点: " + lines.map((l) => `\\(${l}\\)`).join("、 ")
+      : "この表示範囲に停留点がありません。";
+
+    renderMathText();
+  }
+
+  familySelect.addEventListener("change", update);
+  cSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ広義積分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>積分区間を極限まで伸ばして、面積が収まるかを見る。</h1>
+    <p>上限 $R$ を大きくしていく（または、特異点への近さ $\varepsilon$ を小さくしていく）につれて、影をつけた面積がどう変化するかをアニメーション的に確認できます。面積が一定値に近づけば収束、際限なく増え続ければ発散です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/improper_integral">広義積分の問題へ</a>
+        <a class="quick-link" href="/series_visual">視覚で学ぶ無限級数へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「関数」を選ぶ（無限区間タイプか、端点で発散するタイプかで、下に出るスライダーが変わる）。</li>
+            <li>無限区間タイプではスライダー「上限 $R$」を、端点特異タイプではスライダー「特異点への近さ $\varepsilon$」を動かす。</li>
+            <li>影をつけた面積の伸び方と、数値表示される「面積」の値を見る。収束する場合は理論値に近づき、発散する場合は増え続ける。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 「広義積分が収束する」とは、積分区間を極限まで伸ばしたときに面積が有限値に収まるという意味ですが、式の上だけでは何が起きているか見えにくいものです。積分区間を実際にスライダーで極限まで伸ばしていく過程を見せることで、収束・発散の違いを面積の伸び方の違いとして実感してもらうことを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>$1/x^2$ と $1/x$ は見た目が似ていますが、$R\to\infty$ での面積の増え方が全く違います。$1/x^2$ はすぐに増加が止まりますが、$1/x$ はゆっくりでも永遠に増え続けます。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>「限りなく伸ばしても、量が有限に収まるか」という問いは、確率分布の正規化条件や、無限級数の収束判定と同じ発想でつながっています。</p>
+        </div>
+        <ul>
+            <li>スライダーは対数目盛りです。動かす量に対して $R$（または $\varepsilon$）が指数的に変化します。</li>
+            <li>面積が収束する場合、理論値との差がどれだけ小さくなるかも表示します。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>関数を選び、スライダーで積分範囲を極限まで動かしてください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="function-select"><strong>関数</strong></label><br>
+                <select id="function-select">
+                    <option value="invx2">\(\displaystyle\int_1^{R} \frac{1}{x^2}\,dx\)（収束）</option>
+                    <option value="invx">\(\displaystyle\int_1^{R} \frac{1}{x}\,dx\)（発散）</option>
+                    <option value="expneg">\(\displaystyle\int_0^{R} e^{-x}\,dx\)（収束）</option>
+                    <option value="invsqrtx">\(\displaystyle\int_{\varepsilon}^{1} \frac{1}{\sqrt{x}}\,dx\)（収束）</option>
+                    <option value="invx_singular">\(\displaystyle\int_{\varepsilon}^{1} \frac{1}{x}\,dx\)（発散）</option>
+                </select>
+                <br><br>
+                <div id="r-control">
+                    <label for="r-slider"><strong>上限 \(R\)</strong></label><br>
+                    <input id="r-slider" type="range" min="0" max="1000" step="1" value="500">
+                    <div id="r-readout">R = 10.0</div>
+                </div>
+                <div id="eps-control" style="display:none;">
+                    <label for="eps-slider"><strong>特異点への近さ \(\varepsilon\)</strong></label><br>
+                    <input id="eps-slider" type="range" min="0" max="1000" step="1" value="500">
+                    <div id="eps-readout">ε = 0.100</div>
+                </div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(\int_1^{R} 1/x^2\,dx\)</p>
+                <p id="area-readout">面積 = 0.9000</p>
+                <p id="limit-readout">理論的な収束先: 1</p>
+                <p id="status-readout">Rを大きくすると面積が1に近づきます。</p>
+            </div>
+        </div>
+
+        <div class="example-card" style="margin-top: 18px;">
+            <svg id="area-plot" viewBox="0 0 860 420" width="100%" role="img" aria-label="広義積分の面積可視化">
+                <rect x="0" y="0" width="860" height="420" fill="rgba(255,255,255,0.72)"></rect>
+                <g id="grid-layer"></g>
+                <g id="axis-layer"></g>
+                <path id="area-path" fill="rgba(241, 196, 83, 0.4)" stroke="none"></path>
+                <path id="curve-path" fill="none" stroke="#0d5c63" stroke-width="4"></path>
+                <line id="bound-line" stroke="#8f4d1f" stroke-width="2" stroke-dasharray="6 6"></line>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Converge</div>
+                <h3>面積の伸びが止まる</h3>
+                <p>$1/x^2$ や $e^{-x}$ では、$R$ を大きくしても面積の増分がどんどん小さくなり、ある値の近くで止まります。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Diverge</div>
+                <h3>ゆっくりでも止まらない</h3>
+                <p>$1/x$ は増分が非常に小さくなりますが、決して0にはならないため、面積は永遠に増え続けます。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Singular endpoint</div>
+                <h3>端点でも同じ発想が使える</h3>
+                <p>$1/\sqrt{x}$ は $x=0$ で発散する関数ですが、面積自体は有限に収まります。特異性の強さが鍵です。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const gridLayer = document.getElementById("grid-layer");
+  const axisLayer = document.getElementById("axis-layer");
+  const areaPath = document.getElementById("area-path");
+  const curvePath = document.getElementById("curve-path");
+  const boundLine = document.getElementById("bound-line");
+
+  const functionSelect = document.getElementById("function-select");
+  const rControl = document.getElementById("r-control");
+  const epsControl = document.getElementById("eps-control");
+  const rSlider = document.getElementById("r-slider");
+  const epsSlider = document.getElementById("eps-slider");
+  const rReadout = document.getElementById("r-readout");
+  const epsReadout = document.getElementById("eps-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const areaReadout = document.getElementById("area-readout");
+  const limitReadout = document.getElementById("limit-readout");
+  const statusReadout = document.getElementById("status-readout");
+
+  const width = 860, height = 420, padding = 40;
+
+  const defs = {
+    invx2: {
+      kind: "infinite", label: "\\(\\int_1^{R} \\frac{1}{x^2}\\,dx\\)",
+      f: (x) => 1 / (x * x), a: 1, areaFn: (R) => 1 - 1 / R, limit: 1, converges: true,
+      plotMax: 8, yMax: 1.2
+    },
+    invx: {
+      kind: "infinite", label: "\\(\\int_1^{R} \\frac{1}{x}\\,dx\\)",
+      f: (x) => 1 / x, a: 1, areaFn: (R) => Math.log(R), limit: null, converges: false,
+      plotMax: 8, yMax: 1.2
+    },
+    expneg: {
+      kind: "infinite", label: "\\(\\int_0^{R} e^{-x}\\,dx\\)",
+      f: (x) => Math.exp(-x), a: 0, areaFn: (R) => 1 - Math.exp(-R), limit: 1, converges: true,
+      plotMax: 8, yMax: 1.2
+    },
+    invsqrtx: {
+      kind: "singular", label: "\\(\\int_{\\varepsilon}^{1} \\frac{1}{\\sqrt{x}}\\,dx\\)",
+      f: (x) => 1 / Math.sqrt(x), b: 1, areaFn: (eps) => 2 - 2 * Math.sqrt(eps), limit: 2, converges: true,
+      plotMin: 0.001, yMax: 6
+    },
+    invx_singular: {
+      kind: "singular", label: "\\(\\int_{\\varepsilon}^{1} \\frac{1}{x}\\,dx\\)",
+      f: (x) => 1 / x, b: 1, areaFn: (eps) => -Math.log(eps), limit: null, converges: false,
+      plotMin: 0.001, yMax: 8
+    }
+  };
+
+  const R_MIN = 2, R_MAX = 200000;
+  const EPS_MIN = 1e-6, EPS_MAX = 0.9;
+
+  function sliderToR(pos) {
+    const t = pos / 1000;
+    return Math.pow(10, Math.log10(R_MIN) + t * (Math.log10(R_MAX) - Math.log10(R_MIN)));
+  }
+  function sliderToEps(pos) {
+    const t = pos / 1000;
+    return Math.pow(10, Math.log10(EPS_MAX) + t * (Math.log10(EPS_MIN) - Math.log10(EPS_MAX)));
+  }
+
+  function formatNum(x) {
+    const abs = Math.abs(x);
+    let decimals = 2;
+    if (abs < 0.001) decimals = 6;
+    else if (abs < 0.01) decimals = 5;
+    else if (abs < 0.1) decimals = 4;
+    else if (abs < 10) decimals = 4;
+    else if (abs < 1000) decimals = 2;
+    else decimals = 1;
+    return x.toFixed(decimals);
+  }
+
+  function buildLine(x1, y1, x2, y2, color, strokeWidth, opacity = "0.14") {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+    line.setAttribute("stroke", color); line.setAttribute("stroke-width", strokeWidth);
+    line.setAttribute("stroke-opacity", opacity);
+    return line;
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function update() {
+    const def = defs[functionSelect.value];
+    rControl.style.display = def.kind === "infinite" ? "block" : "none";
+    epsControl.style.display = def.kind === "singular" ? "block" : "none";
+
+    let xMin, xMax, shadeFrom, shadeTo, boundaryX, value;
+
+    if (def.kind === "infinite") {
+      const R = sliderToR(Number(rSlider.value));
+      rReadout.textContent = `R = ${formatNum(R)}`;
+      xMin = def.a; xMax = def.plotMax;
+      shadeFrom = def.a; shadeTo = Math.min(R, def.plotMax);
+      boundaryX = Math.min(R, def.plotMax);
+      value = def.areaFn(R);
+    } else {
+      const eps = sliderToEps(Number(epsSlider.value));
+      epsReadout.textContent = `ε = ${formatNum(eps)}`;
+      xMin = def.plotMin; xMax = def.b;
+      shadeFrom = Math.max(eps, def.plotMin); shadeTo = def.b;
+      boundaryX = Math.max(eps, def.plotMin);
+      value = def.areaFn(eps);
+    }
+
+    const yMin = 0, yMax = def.yMax;
+    function sx(x) { return padding + (x - xMin) / (xMax - xMin) * (width - padding * 2); }
+    function sy(y) { return height - padding - (y - yMin) / (yMax - yMin) * (height - padding * 2); }
+
+    gridLayer.innerHTML = ""; axisLayer.innerHTML = "";
+    for (let i = 0; i <= 8; i += 1) {
+      const gx = xMin + (i / 8) * (xMax - xMin);
+      gridLayer.appendChild(buildLine(sx(gx), sy(yMin), sx(gx), sy(yMax), "#08363a", 1));
+    }
+    for (let i = 0; i <= 6; i += 1) {
+      const gy = yMin + (i / 6) * (yMax - yMin);
+      gridLayer.appendChild(buildLine(sx(xMin), sy(gy), sx(xMax), sy(gy), "#08363a", 1));
+    }
+    axisLayer.appendChild(buildLine(sx(xMin), sy(0), sx(xMax), sy(0), "#22201b", 2, "0.45"));
+
+    const curvePoints = [];
+    const steps = 300;
+    for (let i = 0; i <= steps; i += 1) {
+      const x = xMin + (xMax - xMin) * (i / steps);
+      const y = Math.min(def.f(x), yMax * 1.4);
+      curvePoints.push(`${sx(x)},${sy(y)}`);
+    }
+    curvePath.setAttribute("d", "M " + curvePoints.join(" L "));
+
+    const areaSteps = 200;
+    const areaPoints = [`${sx(shadeFrom)},${sy(0)}`];
+    for (let i = 0; i <= areaSteps; i += 1) {
+      const x = shadeFrom + (shadeTo - shadeFrom) * (i / areaSteps);
+      const y = Math.min(def.f(x), yMax * 1.4);
+      areaPoints.push(`${sx(x)},${sy(y)}`);
+    }
+    areaPoints.push(`${sx(shadeTo)},${sy(0)}`);
+    areaPath.setAttribute("d", "M " + areaPoints.join(" L ") + " Z");
+
+    boundLine.setAttribute("x1", sx(boundaryX)); boundLine.setAttribute("x2", sx(boundaryX));
+    boundLine.setAttribute("y1", sy(yMin)); boundLine.setAttribute("y2", sy(yMax));
+
+    formulaReadout.textContent = def.label;
+    areaReadout.textContent = `面積 = ${formatNum(value)}`;
+
+    if (def.converges) {
+      limitReadout.textContent = `理論的な収束先: ${formatNum(def.limit)}`;
+      const diff = Math.abs(value - def.limit);
+      statusReadout.textContent = `この広義積分は収束します。理論値との差は ${formatNum(diff)} です。`;
+    } else {
+      limitReadout.textContent = "理論的な収束先: なし（発散）";
+      statusReadout.textContent = "この広義積分は発散します。範囲を広げても面積は増え続けます。";
+    }
+
+    renderMathText();
+  }
+
+  functionSelect.addEventListener("change", update);
+  rSlider.addEventListener("input", update);
+  epsSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

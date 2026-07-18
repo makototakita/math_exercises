@@ -1,0 +1,447 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ微積分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>微分と積分を、式だけでなく動きで理解する。</h1>
+    <p>関数を選び、点を動かすと、接線の傾きと面積の変化が同時に見えます。さらに、極値候補を探すモードと、リーマン和で積分を近似するモードを追加しました。微積分の意味を視覚で掴むためのページです。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/differential">微分の問題へ</a>
+        <a class="quick-link" href="/integrate">積分の問題へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「モード」で、通常表示・極値モード・リーマン和モードのいずれかを選ぶ。</li>
+            <li>「関数」を選ぶ。</li>
+            <li>スライダー「観察する点 $x=a$」を動かし、接線の傾き（$f'(a)$）と面積（$\int_0^a f(x)\,dx$）が同時に変わる様子を見る。</li>
+            <li>極値モードでは、傾きがほぼ $0$ になる点を探す。リーマン和モードでは「分割数」を増やし、長方形の和が真の面積にどれだけ近づくかを見る。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 微分（接線の傾き）と積分（面積）は別の単元として習うため、両者のつながりが見えにくくなりがちです。同じ関数・同じ点に対して両方を同時に表示することで、「微分は局所的な変化率、積分は蓄積した量」という対比を一枚の図で掴んでもらうことを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>例えば $f(x)=x^2$ では、原点付近で接線が緩やかですが、右へ行くほど急になります。極値モードでは最小値がどこにあるかが直感的に見えます。</p>
+            <p>積分側では、分割数を増やすほど長方形の和が真の面積に近づきます。これが定積分の考え方の入口です。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>LLM が答えを返しても、変化率・極値・蓄積の意味づけは自分でできる必要があります。可視化はその理解を定着させる手段です。</p>
+        </div>
+        <ul>
+            <li>最適化では、どこで傾きが 0 になるかを見る力が必要になる。</li>
+            <li>機械学習では、勾配が学習方向を決める。</li>
+            <li>数値計算では、近似がどれくらい妥当かを判断する感覚が重要になる。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>モードを切り替えながら、グラフと数値を対応づけてください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="mode-select"><strong>モード</strong></label><br>
+                <select id="mode-select">
+                    <option value="overview">通常表示</option>
+                    <option value="extremum">接線で極値を探す</option>
+                    <option value="riemann">リーマン和で積分する</option>
+                </select>
+                <br><br>
+
+                <label for="function-select"><strong>関数</strong></label><br>
+                <select id="function-select">
+                    <option value="quadratic">\(f(x)=x^2\)</option>
+                    <option value="sine">\(f(x)=\sin x\)</option>
+                    <option value="exp">\(f(x)=e^{x/3}\)</option>
+                    <option value="cubic">\(f(x)=\frac{x^3}{8}-x\)</option>
+                </select>
+                <br><br>
+
+                <label for="x-slider"><strong>観察する点 \(x=a\)</strong></label><br>
+                <input id="x-slider" type="range" min="-4.0" max="4.0" step="0.1" value="1.0">
+                <div id="x-readout">a = 1.0</div>
+
+                <div id="riemann-control" style="display:none; margin-top:16px;">
+                    <label for="partition-slider"><strong>分割数</strong></label><br>
+                    <input id="partition-slider" type="range" min="2" max="32" step="1" value="8">
+                    <div id="partition-readout">n = 8</div>
+                </div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(f(x)=x^2\)</p>
+                <p id="value-readout">\(f(a)=1.00\)</p>
+                <p id="slope-readout">\(f'(a)=2.00\)</p>
+                <p id="area-readout">\(\int_{0}^{a} f(x)\,dx = 0.33\)</p>
+                <p id="mode-readout">通常表示では、接線と面積を同時に観察します。</p>
+                <p id="extra-readout"></p>
+                <div id="extremum-list" class="mistake-list" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="example-card" style="margin-top: 18px;">
+            <svg id="calc-plot" viewBox="0 0 860 460" width="100%" role="img" aria-label="微積分の可視化グラフ">
+                <rect x="0" y="0" width="860" height="460" fill="rgba(255,255,255,0.72)"></rect>
+                <g id="grid-layer"></g>
+                <g id="axis-layer"></g>
+                <g id="riemann-layer"></g>
+                <g id="extremum-layer"></g>
+                <path id="area-path" fill="rgba(241, 196, 83, 0.35)" stroke="none"></path>
+                <path id="curve-path" fill="none" stroke="#0d5c63" stroke-width="4"></path>
+                <path id="tangent-path" fill="none" stroke="#d08c60" stroke-width="3" stroke-dasharray="10 8"></path>
+                <circle id="point-marker" r="7" fill="#08363a"></circle>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">Derivative</div>
+                <h3>傾き 0 は極値候補</h3>
+                <p>接線が水平に近づく点では、増加と減少の切り替わりが起きる可能性があります。そこで極大・極小を疑います。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Integral</div>
+                <h3>長方形の和は、面積の近似</h3>
+                <p>分割数を増やすほど、リーマン和は真の面積に近づきます。近似から定積分へ進む流れを見てください。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Interpretation</div>
+                <h3>式と図を往復できることが重要</h3>
+                <p>AI が計算しても、どの点が重要か、どの近似が妥当かを判断するのは人間です。そこに数学の基礎が効きます。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const svg = document.getElementById("calc-plot");
+  const gridLayer = document.getElementById("grid-layer");
+  const axisLayer = document.getElementById("axis-layer");
+  const riemannLayer = document.getElementById("riemann-layer");
+  const extremumLayer = document.getElementById("extremum-layer");
+  const curvePath = document.getElementById("curve-path");
+  const tangentPath = document.getElementById("tangent-path");
+  const areaPath = document.getElementById("area-path");
+  const pointMarker = document.getElementById("point-marker");
+  const modeSelect = document.getElementById("mode-select");
+  const functionSelect = document.getElementById("function-select");
+  const xSlider = document.getElementById("x-slider");
+  const partitionSlider = document.getElementById("partition-slider");
+  const riemannControl = document.getElementById("riemann-control");
+  const xReadout = document.getElementById("x-readout");
+  const partitionReadout = document.getElementById("partition-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const valueReadout = document.getElementById("value-readout");
+  const slopeReadout = document.getElementById("slope-readout");
+  const areaReadout = document.getElementById("area-readout");
+  const modeReadout = document.getElementById("mode-readout");
+  const extraReadout = document.getElementById("extra-readout");
+  const extremumList = document.getElementById("extremum-list");
+
+  const width = 860;
+  const height = 460;
+  const padding = 34;
+  const xMin = -4.5;
+  const xMax = 4.5;
+  const yMin = -5.5;
+  const yMax = 8.5;
+
+  const functions = {
+    quadratic: {
+      label: "\\(f(x)=x^2\\)",
+      f: (x) => x * x,
+      df: (x) => 2 * x,
+      F: (x) => x * x * x / 3,
+      stationary: () => [{ x: 0, kind: "極小候補" }]
+    },
+    sine: {
+      label: "\\(f(x)=\\sin x\\)",
+      f: (x) => Math.sin(x),
+      df: (x) => Math.cos(x),
+      F: (x) => 1 - Math.cos(x),
+      stationary: () => [
+        { x: -Math.PI / 2, kind: "極小候補" },
+        { x: Math.PI / 2, kind: "極大候補" }
+      ]
+    },
+    exp: {
+      label: "\\(f(x)=e^{x/3}\\)",
+      f: (x) => Math.exp(x / 3),
+      df: (x) => Math.exp(x / 3) / 3,
+      F: (x) => 3 * Math.exp(x / 3) - 3,
+      stationary: () => []
+    },
+    cubic: {
+      label: "\\(f(x)=\\frac{x^3}{8}-x\\)",
+      f: (x) => (x * x * x) / 8 - x,
+      df: (x) => (3 * x * x) / 8 - 1,
+      F: (x) => (x * x * x * x) / 32 - (x * x) / 2,
+      stationary: () => {
+        const root = Math.sqrt(8 / 3);
+        return [
+          { x: -root, kind: "極大候補" },
+          { x: root, kind: "極小候補" }
+        ];
+      }
+    }
+  };
+
+  function sx(x) {
+    return padding + (x - xMin) / (xMax - xMin) * (width - padding * 2);
+  }
+
+  function sy(y) {
+    return height - padding - (y - yMin) / (yMax - yMin) * (height - padding * 2);
+  }
+
+  function buildLine(x1, y1, x2, y2, color, strokeWidth, opacity = "0.14") {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", strokeWidth);
+    line.setAttribute("stroke-opacity", opacity);
+    return line;
+  }
+
+  function buildRect(x, y, w, h) {
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("x", x);
+    rect.setAttribute("y", y);
+    rect.setAttribute("width", w);
+    rect.setAttribute("height", h);
+    rect.setAttribute("fill", "rgba(13, 92, 99, 0.12)");
+    rect.setAttribute("stroke", "rgba(13, 92, 99, 0.35)");
+    rect.setAttribute("stroke-width", "1");
+    return rect;
+  }
+
+  function buildCircle(cx, cy, r, fill) {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill", fill);
+    return circle;
+  }
+
+  function drawBackground() {
+    gridLayer.innerHTML = "";
+    axisLayer.innerHTML = "";
+
+    for (let gx = -4; gx <= 4; gx += 1) {
+      gridLayer.appendChild(buildLine(sx(gx), sy(yMin), sx(gx), sy(yMax), "#08363a", 1));
+    }
+    for (let gy = -5; gy <= 8; gy += 1) {
+      gridLayer.appendChild(buildLine(sx(xMin), sy(gy), sx(xMax), sy(gy), "#08363a", 1));
+    }
+
+    const xAxis = buildLine(sx(xMin), sy(0), sx(xMax), sy(0), "#22201b", 2, "0.45");
+    const yAxis = buildLine(sx(0), sy(yMin), sx(0), sy(yMax), "#22201b", 2, "0.45");
+    axisLayer.appendChild(xAxis);
+    axisLayer.appendChild(yAxis);
+  }
+
+  function pathForFunction(fn) {
+    const points = [];
+    for (let px = xMin; px <= xMax; px += 0.04) {
+      points.push(`${sx(px)},${sy(fn(px))}`);
+    }
+    return "M " + points.join(" L ");
+  }
+
+  function pathForArea(fn, a) {
+    if (a === 0) return "";
+    const steps = 120;
+    const start = 0;
+    const end = a;
+    const dx = (end - start) / steps;
+    const points = [`${sx(start)},${sy(0)}`];
+    for (let i = 0; i <= steps; i += 1) {
+      const x = start + dx * i;
+      points.push(`${sx(x)},${sy(fn(x))}`);
+    }
+    points.push(`${sx(end)},${sy(0)}`);
+    points.push(`${sx(start)},${sy(0)}`);
+    return "M " + points.join(" L ") + " Z";
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function findStationaryPoints(fnDef) {
+    return fnDef
+      .stationary()
+      .filter((point) => point.x >= xMin && point.x <= xMax)
+      .map((point) => ({
+        x: point.x,
+        y: fnDef.f(point.x),
+        slope: fnDef.df(point.x),
+        kind: point.kind
+      }))
+      .sort((a, b) => a.x - b.x);
+  }
+
+  function drawRiemann(fnDef, a, partitions) {
+    riemannLayer.innerHTML = "";
+    if (a === 0) return 0;
+    const dx = a / partitions;
+    let sum = 0;
+
+    for (let i = 0; i < partitions; i += 1) {
+      const left = dx >= 0 ? i * dx : (i + 1) * dx;
+      const sample = left;
+      const heightValue = fnDef.f(sample);
+      const next = left + Math.abs(dx);
+      const x1 = sx(Math.min(left, left + dx));
+      const x2 = sx(Math.max(left, left + dx));
+      const yBase = sy(0);
+      const yTop = sy(heightValue);
+      const rectY = Math.min(yBase, yTop);
+      const rectH = Math.abs(yBase - yTop);
+      riemannLayer.appendChild(buildRect(x1, rectY, Math.max(1, x2 - x1), rectH));
+      sum += heightValue * dx;
+    }
+    return sum;
+  }
+
+  function update() {
+    const mode = modeSelect.value;
+    const fnDef = functions[functionSelect.value];
+    const a = Number(xSlider.value);
+    const partitions = Number(partitionSlider.value);
+    const stationaryPoints = findStationaryPoints(fnDef);
+
+    let displayX = a;
+    let displayY = fnDef.f(a);
+    let displaySlope = fnDef.df(a);
+    let modeText = "通常表示では、接線と面積を同時に観察します。";
+    let extraText = "";
+
+    riemannControl.style.display = mode === "riemann" ? "block" : "none";
+    partitionReadout.textContent = `n = ${partitions}`;
+
+    if (mode === "extremum") {
+      const nearest = stationaryPoints.reduce((best, point) => {
+        if (!best) return point;
+        return Math.abs(point.x - a) < Math.abs(best.x - a) ? point : best;
+      }, null);
+
+      xReadout.textContent = `a = ${a.toFixed(1)}`;
+      if (nearest) {
+        extraText = `最も近い極値候補: ${nearest.kind}、\\(x \\approx ${nearest.x.toFixed(2)}\\), \\(f(x) \\approx ${nearest.y.toFixed(2)}\\)`;
+      } else {
+        extraText = "この表示範囲には、傾きが 0 に近い点がありません。";
+      }
+      modeText = "極値モードでは、a での値はそのまま表示しつつ、表示範囲内の極値候補を別に可視化します。";
+    } else {
+      xReadout.textContent = `a = ${a.toFixed(1)}`;
+      if (mode === "riemann") {
+        modeText = "リーマン和モードでは、左端の長方形で面積を近似します。";
+      }
+    }
+
+    const exactArea = fnDef.F(a) - fnDef.F(0);
+    const riemannSum = drawRiemann(fnDef, a, partitions);
+
+    formulaReadout.textContent = fnDef.label;
+    valueReadout.textContent = `\\(f(a)=${displayY.toFixed(2)}\\)`;
+    slopeReadout.textContent = `\\(f'(a)=${displaySlope.toFixed(2)}\\)`;
+    areaReadout.textContent = `\\(\\int_{0}^{${a.toFixed(1)}} f(x)\\,dx = ${exactArea.toFixed(2)}\\)`;
+    modeReadout.textContent = modeText;
+
+    if (mode === "riemann") {
+      extraText = `左リーマン和: \\(${riemannSum.toFixed(2)}\\)、誤差: \\(${(riemannSum - exactArea).toFixed(2)}\\)`;
+    }
+    extraReadout.textContent = extraText;
+
+    curvePath.setAttribute("d", pathForFunction(fnDef.f));
+    areaPath.setAttribute("d", pathForArea(fnDef.f, a));
+    areaPath.style.display = mode === "riemann" ? "none" : "block";
+    riemannLayer.style.display = mode === "riemann" ? "block" : "block";
+    extremumLayer.innerHTML = "";
+    extremumList.innerHTML = "";
+    extremumList.style.display = mode === "extremum" ? "grid" : "none";
+
+    if (mode === "extremum") {
+      stationaryPoints.forEach((point) => {
+        const nearest = Math.abs(point.x - a) < 0.18;
+        extremumLayer.appendChild(buildCircle(sx(point.x), sy(point.y), nearest ? 8 : 6, nearest ? "#d08c60" : "#2f7d4a"));
+        const item = document.createElement("div");
+        item.className = "mistake-item";
+        item.textContent = `${point.kind}: x ≈ ${point.x.toFixed(2)}, f(x) ≈ ${point.y.toFixed(2)}, f'(x) ≈ ${point.slope.toFixed(2)}`;
+        extremumList.appendChild(item);
+      });
+      if (stationaryPoints.length === 0) {
+        const item = document.createElement("div");
+        item.className = "mistake-item";
+        item.textContent = "この表示範囲に停留点候補はありません。";
+        extremumList.appendChild(item);
+      }
+    }
+
+    const tangentX1 = displayX - 1.4;
+    const tangentX2 = displayX + 1.4;
+    const tangentY1 = displayY + displaySlope * (tangentX1 - displayX);
+    const tangentY2 = displayY + displaySlope * (tangentX2 - displayX);
+    tangentPath.setAttribute("d", `M ${sx(tangentX1)} ${sy(tangentY1)} L ${sx(tangentX2)} ${sy(tangentY2)}`);
+    tangentPath.style.display = mode === "riemann" ? "none" : "block";
+
+    pointMarker.setAttribute("cx", sx(displayX));
+    pointMarker.setAttribute("cy", sy(displayY));
+    pointMarker.style.display = mode === "riemann" ? "none" : "block";
+
+    if (mode !== "riemann") {
+      riemannLayer.innerHTML = "";
+    } else {
+      pointMarker.style.display = "none";
+    }
+
+    renderMathText();
+  }
+
+  drawBackground();
+  modeSelect.addEventListener("change", update);
+  functionSelect.addEventListener("change", update);
+  xSlider.addEventListener("input", update);
+  partitionSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

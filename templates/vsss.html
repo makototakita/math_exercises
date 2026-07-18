@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>VSSS神経衰弱</title>
+    <style>
+      #canvas {
+        border: 2px dashed #aaa;
+      }
+      #canvas.dragover {
+        border-color: #66a;
+        background: rgba(102, 170, 204, 0.1);
+      }
+      .card {
+        margin: 4px;
+        width: 128px;
+        height: 176px;
+        cursor: grab;
+      }
+      #controls {
+        margin: 10px 0;
+      }
+      #scoreBoard {
+        margin: 10px 0;
+        font-size: 1.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>神経衰弱</h2>
+    <!-- 手牌 -->
+    {% for c in hand1 %}
+    <img
+      src="{{ url_for('static', filename=c.share) }}"
+      class="card"
+      id="hand1-{{ loop.index0 }}"
+      data-design="{{ c.design }}"
+      draggable="true"
+    />
+    {% endfor %}<br />
+    {% for c in hand2 %}
+    <img
+      src="{{ url_for('static', filename=c.share) }}"
+      class="card"
+      id="hand2-{{ loop.index0 }}"
+      data-design="{{ c.design }}"
+      draggable="true"
+    />
+    {% endfor %}
+
+    <div id="controls">
+      <button id="resetButton">選択リセット</button>
+      <button id="discardButton" disabled>捨てる</button>
+    </div>
+
+    <!-- スコア表示 -->
+    <div id="scoreBoard">
+      <p>選択回数: <span id="attemptCount">0</span></p>
+      <p>ベストスコア: <span id="bestScore">--</span></p>
+    </div>
+
+    <p>
+      ここにカードを２枚ドロップすると、重ねて表示します。正しいペアを選択した場合のみ絵柄が現れます。
+    </p>
+    <canvas id="canvas" width="256" height="352"></canvas>
+    <a
+      href="https://www.iw-lab.jp/users/mitsugu/research/VSSS/main.html"
+      target="_blank"
+    >
+      視覚復号型秘密分散についてはこちら
+    </a>
+
+    <script>
+      // 要素取得
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const resetButton = document.getElementById("resetButton");
+      const discardButton = document.getElementById("discardButton");
+      const attemptCountDisplay = document.getElementById("attemptCount");
+      const bestScoreDisplay = document.getElementById("bestScore");
+
+      // ゲーム状態
+      let sel = [];
+      let attemptCount = 0;
+      let bestScore = null;
+
+      // サーバからベストスコア取得
+      function fetchBestScore() {
+        fetch("/api/best_score")
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.bestScore != null) {
+              bestScore = data.bestScore;
+              bestScoreDisplay.textContent = bestScore;
+            }
+          })
+          .catch(console.error);
+      }
+      // サーバへベストスコア更新
+      function updateServerBestScore(score) {
+        fetch("/api/best_score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ score }),
+        }).catch(console.error);
+      }
+
+      // 初期化
+      window.addEventListener("DOMContentLoaded", fetchBestScore);
+
+      // ドラッグ開始
+      document.querySelectorAll(".card").forEach((img) => {
+        img.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData(
+            "application/json",
+            JSON.stringify({
+              id: img.id,
+              src: img.src,
+              design: img.dataset.design,
+            })
+          );
+        });
+      });
+
+      // Canvas へのドロップ処理
+      canvas.addEventListener("dragover", (e) => {
+        if (sel.length < 2) {
+          e.preventDefault();
+          canvas.classList.add("dragover");
+        }
+      });
+      canvas.addEventListener("dragleave", () =>
+        canvas.classList.remove("dragover")
+      );
+      canvas.addEventListener("drop", (e) => {
+        if (sel.length >= 2) return;
+        e.preventDefault();
+        canvas.classList.remove("dragover");
+        const data = JSON.parse(e.dataTransfer.getData("application/json"));
+        sel.push(data);
+        if (sel.length === 2) {
+          attemptCount++;
+          attemptCountDisplay.textContent = attemptCount;
+          const imgA = new Image(),
+            imgB = new Image();
+          imgA.src = sel[0].src;
+          imgB.src = sel[1].src;
+          Promise.all([
+            new Promise((r) => (imgA.onload = r)),
+            new Promise((r) => (imgB.onload = r)),
+          ]).then(() => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(imgA, 0, 0);
+            ctx.drawImage(imgB, 0, 0);
+            discardButton.disabled = sel[0].design !== sel[1].design;
+          });
+        }
+      });
+
+      // リセット
+      resetButton.addEventListener("click", () => {
+        sel = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        discardButton.disabled = true;
+      });
+
+      // 捨てる
+      discardButton.addEventListener("click", () => {
+        if (sel.length === 2 && sel[0].design === sel[1].design) {
+          sel.forEach((item) => document.getElementById(item.id)?.remove());
+          sel = [];
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          discardButton.disabled = true;
+          // ゲーム終了判定
+          if (document.querySelectorAll(".card").length === 0) {
+            if (bestScore === null || attemptCount < bestScore) {
+              bestScore = attemptCount;
+              bestScoreDisplay.textContent = bestScore;
+              updateServerBestScore(bestScore);
+              alert(`おめでとう！新しいベストスコア: ${bestScore} 回`);
+            } else {
+              alert(`ゲーム終了！あなたのスコア: ${attemptCount} 回`);
+            }
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,250 @@
+{% extends "math_layout.html" %}
+
+{% block title %}視覚で学ぶ無限級数 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus Lab</span>
+    <h1>部分和を積み上げて、収束か発散かを目で見る。</h1>
+    <p>無限級数 $\sum a_n$ は、途中までの和（部分和 $S_N$）を $N$ を増やしながら観察すると、収束するか発散するかが視覚的に分かります。項の数を増やしながら、部分和がどこに落ち着くかを確認してください。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/series">無限級数の問題へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>使い方</h2>
+        <ol style="padding-left: 20px; display: grid; gap: 10px; margin: 0;">
+            <li>「級数」を選ぶ。</li>
+            <li>スライダー「項数 $N$」を動かして、部分和 $S_N$ の点がどう動くかを見る。</li>
+            <li>収束する級数では、点が横の破線（極限値）に近づいて止まる。発散する級数では、点が増え続ける、または大きく振動し続ける。</li>
+        </ol>
+        <div class="note-box" style="margin-top: 14px;">
+            <p><strong>このラボのねらい:</strong> 「級数が収束する」とは、部分和の列 $S_1, S_2, S_3, \ldots$ が1つの値に収束するという意味ですが、これは定義を読むだけでは抽象的に感じます。部分和を実際に点としてプロットし、$N$ を増やしたときの動きを直接見せることで、収束と発散の違いを実感してもらうことを目的にしています。</p>
+        </div>
+        <div class="example-card">
+            <p>交代級数 $\sum (-1)^n/n$ では、部分和が極限値のまわりを行ったり来たりしながら、だんだん近づいていく様子が見えます。単調に近づく p級数とは動き方が違うことに注目してください。</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>学ぶ意義</h2>
+        <div class="note-box">
+            <p>「項の数を増やしたときに、量がどこかに落ち着くか」という感覚は、反復アルゴリズムの収束判定や、数値計算の打ち切り誤差の考え方に直結します。</p>
+        </div>
+        <ul>
+            <li>調和級数 $\sum 1/n$ は、項が $0$ に近づくのに発散するという直感に反した例として重要。</li>
+            <li>比較対象として、p級数と等比級数の収束の速さの違いも観察できる。</li>
+        </ul>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <div class="section-header">
+            <div>
+                <h2>インタラクティブ可視化</h2>
+                <p>級数を選び、$N$ を動かして部分和の動きを見てください。</p>
+            </div>
+        </div>
+
+        <div class="card-grid">
+            <div class="example-card">
+                <label for="series-select"><strong>級数</strong></label><br>
+                <select id="series-select">
+                    <option value="p2">\(\sum \frac{1}{n^2}\)（p級数, p=2）</option>
+                    <option value="p15">\(\sum \frac{1}{n^{1.5}}\)（p級数, p=1.5）</option>
+                    <option value="harmonic">\(\sum \frac{1}{n}\)（調和級数, p=1）</option>
+                    <option value="geom_half">\(\sum \left(\frac{1}{2}\right)^n\)（等比級数）</option>
+                    <option value="geom_12">\(\sum (1.2)^n\)（等比級数）</option>
+                    <option value="alt_p1">\(\sum \frac{(-1)^n}{n}\)（交代級数）</option>
+                    <option value="alt_p2">\(\sum \frac{(-1)^n}{n^2}\)（交代級数）</option>
+                </select>
+                <br><br>
+
+                <label for="n-slider"><strong>項数 \(N\)</strong></label><br>
+                <input id="n-slider" type="range" min="1" max="60" step="1" value="10">
+                <div id="n-readout">N = 10</div>
+            </div>
+
+            <div class="example-card">
+                <p><strong>読み取り</strong></p>
+                <p id="formula-readout">\(\sum \frac{1}{n^2}\)</p>
+                <p id="sn-readout">\(S_{10} = 1.5498\)</p>
+                <p id="limit-readout">極限値: \(1.6449\)</p>
+                <p id="status-readout">この級数は収束します。</p>
+            </div>
+        </div>
+
+        <div class="example-card" style="margin-top: 18px;">
+            <svg id="series-plot" viewBox="0 0 860 420" width="100%" role="img" aria-label="部分和の可視化グラフ">
+                <rect x="0" y="0" width="860" height="420" fill="rgba(255,255,255,0.72)"></rect>
+                <g id="grid-layer"></g>
+                <g id="axis-layer"></g>
+                <line id="limit-line" stroke="#8f4d1f" stroke-width="2" stroke-dasharray="6 6"></line>
+                <g id="dot-layer"></g>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="content-card">
+        <h2>見てほしいポイント</h2>
+        <div class="card-grid">
+            <div>
+                <div class="eyebrow">p-series</div>
+                <h3>p が 1 より大きいかどうかが分かれ目</h3>
+                <p>$p=1.5$ と $p=2$ はどちらも収束しますが、$p$ が大きいほど速く極限値に近づきます。$p=1$（調和級数）だけは、緩やかに増え続けて発散します。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Geometric</div>
+                <h3>公比が1未満かどうかで運命が決まる</h3>
+                <p>公比 $0.5$ は急速に収束しますが、公比 $1.2$ は指数的に発散し、グラフがすぐに画面の外へ出ていきます。</p>
+            </div>
+            <div>
+                <div class="eyebrow">Alternating</div>
+                <h3>振動しながら収束することもある</h3>
+                <p>交代級数では、部分和が極限値の上下を行き来しながら近づきます。単調に近づく級数との違いを見比べてください。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(() => {
+  const gridLayer = document.getElementById("grid-layer");
+  const axisLayer = document.getElementById("axis-layer");
+  const limitLine = document.getElementById("limit-line");
+  const dotLayer = document.getElementById("dot-layer");
+
+  const seriesSelect = document.getElementById("series-select");
+  const nSlider = document.getElementById("n-slider");
+  const nReadout = document.getElementById("n-readout");
+  const formulaReadout = document.getElementById("formula-readout");
+  const snReadout = document.getElementById("sn-readout");
+  const limitReadout = document.getElementById("limit-readout");
+  const statusReadout = document.getElementById("status-readout");
+
+  const width = 860;
+  const height = 420;
+  const padding = 40;
+  const maxN = 60;
+
+  const seriesDefs = {
+    p2: { label: "\\(\\sum \\frac{1}{n^2}\\)", term: (n) => 1 / (n * n), limit: (Math.PI * Math.PI) / 6, converges: true },
+    p15: { label: "\\(\\sum \\frac{1}{n^{1.5}}\\)", term: (n) => 1 / Math.pow(n, 1.5), limit: null, converges: true },
+    harmonic: { label: "\\(\\sum \\frac{1}{n}\\)", term: (n) => 1 / n, limit: null, converges: false },
+    geom_half: { label: "\\(\\sum (1/2)^n\\)", term: (n) => Math.pow(0.5, n), limit: 1, converges: true },
+    geom_12: { label: "\\(\\sum (1.2)^n\\)", term: (n) => Math.pow(1.2, n), limit: null, converges: false },
+    alt_p1: { label: "\\(\\sum \\frac{(-1)^n}{n}\\)", term: (n) => Math.pow(-1, n) / n, limit: -Math.log(2), converges: true },
+    alt_p2: { label: "\\(\\sum \\frac{(-1)^n}{n^2}\\)", term: (n) => Math.pow(-1, n) / (n * n), limit: -(Math.PI * Math.PI) / 12, converges: true }
+  };
+
+  function buildLine(x1, y1, x2, y2, color, strokeWidth, opacity = "0.14") {
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", x1); line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+    line.setAttribute("stroke", color);
+    line.setAttribute("stroke-width", strokeWidth);
+    line.setAttribute("stroke-opacity", opacity);
+    return line;
+  }
+
+  function buildCircle(cx, cy, r, fill) {
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", cx); circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r); circle.setAttribute("fill", fill);
+    return circle;
+  }
+
+  function partialSums(def, n) {
+    const sums = [];
+    let s = 0;
+    for (let i = 1; i <= n; i += 1) {
+      s += def.term(i);
+      sums.push(s);
+    }
+    return sums;
+  }
+
+  function renderMathText() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        strict: "ignore"
+      });
+    }
+  }
+
+  function update() {
+    const def = seriesDefs[seriesSelect.value];
+    const n = Number(nSlider.value);
+    nReadout.textContent = `N = ${n}`;
+
+    const allSums = partialSums(def, maxN);
+    const currentSums = allSums.slice(0, n);
+
+    let yMin = Math.min(...allSums, 0);
+    let yMax = Math.max(...allSums, 0);
+    if (def.converges && def.limit !== null) {
+      yMin = Math.min(yMin, def.limit);
+      yMax = Math.max(yMax, def.limit);
+    }
+    const margin = Math.max(0.3, (yMax - yMin) * 0.15);
+    yMin -= margin; yMax += margin;
+
+    const xMin = 0, xMax = maxN + 1;
+
+    function sx(x) { return padding + (x - xMin) / (xMax - xMin) * (width - padding * 2); }
+    function sy(y) { return height - padding - (y - yMin) / (yMax - yMin) * (height - padding * 2); }
+
+    gridLayer.innerHTML = "";
+    axisLayer.innerHTML = "";
+    for (let gx = 0; gx <= maxN; gx += 10) {
+      gridLayer.appendChild(buildLine(sx(gx), sy(yMin), sx(gx), sy(yMax), "#08363a", 1));
+    }
+    const gyStep = Math.max(0.2, Math.round((yMax - yMin) / 6 * 10) / 10);
+    for (let gy = Math.ceil(yMin / gyStep) * gyStep; gy <= yMax; gy += gyStep) {
+      gridLayer.appendChild(buildLine(sx(xMin), sy(gy), sx(xMax), sy(gy), "#08363a", 1));
+    }
+    axisLayer.appendChild(buildLine(sx(xMin), sy(0), sx(xMax), sy(0), "#22201b", 2, "0.45"));
+
+    dotLayer.innerHTML = "";
+    currentSums.forEach((s, idx) => {
+      const isLast = idx === currentSums.length - 1;
+      dotLayer.appendChild(buildCircle(sx(idx + 1), sy(s), isLast ? 6 : 4, isLast ? "#d08c60" : "#0d5c63"));
+    });
+
+    if (def.converges && def.limit !== null) {
+      limitLine.setAttribute("x1", sx(xMin)); limitLine.setAttribute("x2", sx(xMax));
+      limitLine.setAttribute("y1", sy(def.limit)); limitLine.setAttribute("y2", sy(def.limit));
+      limitLine.style.display = "block";
+      limitReadout.textContent = `極限値: \\(${def.limit.toFixed(4)}\\)`;
+      statusReadout.textContent = "この級数は収束します。点が破線に近づいていく様子を確認してください。";
+    } else {
+      limitLine.style.display = "none";
+      limitReadout.textContent = "極限値: 存在しません（発散）";
+      statusReadout.textContent = "この級数は発散します。Nを増やすと部分和が際限なく変化し続けます。";
+    }
+
+    const currentS = currentSums[currentSums.length - 1];
+    formulaReadout.textContent = def.label;
+    snReadout.textContent = `\\(S_{${n}} = ${currentS.toFixed(4)}\\)`;
+
+    renderMathText();
+  }
+
+  seriesSelect.addEventListener("change", update);
+  nSlider.addEventListener("input", update);
+  update();
+})();
+</script>
+{% endblock %}

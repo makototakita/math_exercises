@@ -1,0 +1,98 @@
+{% extends "math_layout.html" %}
+
+{% block title %}積分 | 問題集{% endblock %}
+
+{% block page %}
+<section class="hero">
+    <span class="hero-badge">Calculus</span>
+    <h1>積分は、公式を覚えるだけでなく型を見抜く練習が重要です。</h1>
+    <p>基本積分に加えて、置換積分と部分積分の使い分けを短く整理しています。見た瞬間に「そのまま」「置換」「部分積分」のどれかを判断することが目標です。</p>
+    <div class="quick-links">
+        <a class="quick-link" href="/">トップへ戻る</a>
+        <a class="quick-link" href="/improper_integral">広義積分へ</a>
+        <a class="quick-link" href="/taylor">テイラー展開へ</a>
+    </div>
+</section>
+
+<section class="section content-layout">
+    <article class="content-card">
+        <h2>基本公式</h2>
+        <p>このページでは積分定数を省略しています。</p>
+        <div class="formula-list">
+            <div class="formula-item">$ \int x^a\,dx = \frac{x^{a+1}}{a+1} \quad (a \neq -1) $</div>
+            <div class="formula-item">$ \int \frac{1}{x}\,dx = \log |x|,\ \int e^x\,dx = e^x $</div>
+            <div class="formula-item">$ \int \sin x\,dx = -\cos x,\ \int \cos x\,dx = \sin x $</div>
+            <div class="formula-item">$ \int \tan x\,dx = -\log |\cos x| $</div>
+        </div>
+        <h3>手法の使い分け</h3>
+        <ul>
+            <li>内側の微分が見えるなら置換積分を疑う。</li>
+            <li>多項式 × 指数関数、または多項式 × 三角関数なら部分積分を疑う。</li>
+            <li>分数関数は形を崩すと基本公式に戻ることがある。</li>
+        </ul>
+        <h3>例題</h3>
+        <div class="example-card">
+            <p>問題: $\int x e^x\,dx$ を求める。</p>
+            <p>考え方: 多項式と指数関数の積なので部分積分を使う。</p>
+            <p>解答: $\int x e^x\,dx = xe^x - \int e^x\,dx = (x-1)e^x$</p>
+        </div>
+    </article>
+    <aside class="content-card">
+        <h2>解くときの視点</h2>
+        <div class="note-box">
+            <p>積分は答えを覚えるより、「微分したら元に戻るか」を逆向きに考えると安定します。</p>
+        </div>
+        <h3>よくあるミス</h3>
+        <div class="mistake-list">
+            <div class="mistake-item">置換積分で $dx$ の変換を最後まで追わない。</div>
+            <div class="mistake-item">部分積分の符号を落とす。</div>
+            <div class="mistake-item">答えを出したあと、微分で確認しない。</div>
+        </div>
+    </aside>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>演習問題</h2>
+            <p>以下の式を積分しなさい。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="problem-grid">
+        {% for key in message %}
+        <article class="problem-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="problem-body">${{ message[key].question }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2>解答</h2>
+            <p>どの公式や手法で到達した答えかも合わせて確認してください。</p>
+        </div>
+    </div>
+    {% if message %}
+    <div class="answer-grid">
+        {% for key in message %}
+        <article class="answer-card">
+            <div class="card-meta">
+                <div class="problem-number">{{ key }}</div>
+                <div class="difficulty-badge {% if key <= 2 %}difficulty-basic{% elif key <= 4 %}difficulty-standard{% else %}difficulty-advanced{% endif %}">{% if key <= 2 %}基本{% elif key <= 4 %}標準{% else %}発展{% endif %}</div>
+            </div>
+            <div class="answer-label">Answer</div>
+            <div class="answer-body">${{ message[key].question }}$<br><br>${{ message[key].answer }}$</div>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
